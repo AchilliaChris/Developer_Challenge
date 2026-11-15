@@ -1,5 +1,8 @@
 ﻿using DeveloperChallenge.Validators;
+using DeveloperChallenge.ViewModels;
 using System.ComponentModel.DataAnnotations;
+using FluentValidation;
+using FluentValidation.TestHelper;
 
 namespace HotelsApiUnitTests
 {
@@ -562,6 +565,139 @@ namespace HotelsApiUnitTests
 
             Assert.True(ok);
             Assert.Empty(results);
+        }
+
+        #endregion
+
+        #region BookingRequestViewModelValidator tests
+
+        private static BookingRequestViewModel CreateValidBookingRequest()
+        {
+            return new BookingRequestViewModel
+            {
+                Customer = new CustomerViewModel
+                {
+                    FirstName = "Jane",
+                    LastName = "Smith",
+                    Address = "1 Example Street",
+                    Email = "jane.smith@example.com",
+                    Phone = "+1234567890"
+                },
+                Hotel = new HotelBookingViewModel
+                {
+                    Name = "Grand Hotel",
+                    Address = "12 Main Street",
+                    Phone = "+1987654321"
+                },
+                Rooms = new List<RoomBookingViewModel>
+                {
+                    new RoomBookingViewModel
+                    {
+                        HotelName = "Grand Hotel",
+                        RoomType = "King",
+                        RoomNumber = 101,
+                        PricePerNight = 120.00,
+                        Capacity = 2,
+                        Guests = new List<CustomerViewModel>
+                        {
+                            new CustomerViewModel
+                            {
+                                FirstName = "Jane",
+                                LastName = "Smith",
+                                Address = "1 Example Street",
+                                Email = "jane.smith@example.com",
+                                Phone = "+1234567890"
+                            }
+                        }
+                    }
+                },
+                StartDate = DateTime.Today.AddDays(1),
+                EndDate = DateTime.Today.AddDays(3)
+            };
+        }
+
+        [Fact]
+        public void BookingRequestViewModelValidator_WithValidModel_PassesValidation()
+        {
+            var validator = new BookingRequestViewModelValidator();
+            var model = CreateValidBookingRequest();
+
+            var result = validator.Validate(model);
+
+            Assert.True(result.IsValid);
+            Assert.Empty(result.Errors);
+        }
+
+        [Fact]
+        public void BookingRequestViewModelValidator_WithMissingCustomer_ThrowsNullReferenceException()
+        {
+            var validator = new BookingRequestViewModelValidator();
+            var model = CreateValidBookingRequest();
+            model.Customer = null!;
+
+            Assert.Throws<NullReferenceException>(() => validator.Validate(model));
+        }
+
+        [Fact]
+        public void BookingRequestViewModelValidator_WithInvalidEmail_FailsValidation()
+        {
+            var validator = new BookingRequestViewModelValidator();
+            var model = CreateValidBookingRequest();
+            model.Customer.Email = "not-an-email";
+
+            var result = validator.Validate(model);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, e =>
+                e.PropertyName == "Customer.Email" &&
+                e.ErrorMessage == "Customer email must be a valid email address.");
+        }
+
+        [Fact]
+        public void BookingRequestViewModelValidator_WithInvalidPhone_FailsValidation()
+        {
+            var validator = new BookingRequestViewModelValidator();
+            var model = CreateValidBookingRequest();
+            model.Customer.Phone = "abc";
+
+            var result = validator.Validate(model);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, e =>
+                e.PropertyName == "Customer.Phone" &&
+                e.ErrorMessage == "Customer phone number must be a valid phone number.");
+        }
+
+        [Fact]
+        public void BookingRequestViewModelValidator_WithStartDateGreaterThanEndDate_FailsValidation()
+        {
+            var validator = new BookingRequestViewModelValidator();
+            var model = CreateValidBookingRequest();
+            model.StartDate = DateTime.Today.AddDays(5);
+            model.EndDate = DateTime.Today.AddDays(2);
+
+            var result = validator.Validate(model);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, e =>
+                e.PropertyName == nameof(BookingRequestViewModel.EndDate) &&
+                e.ErrorMessage == "EndDate must be greater than StartDate.");
+        }
+
+        [Fact]
+        public void BookingRequestViewModelValidator_WithPastStartDate_FailsValidation()
+        {
+            var validator = new BookingRequestViewModelValidator();
+            var model = CreateValidBookingRequest();
+            model.StartDate = DateTime.Today.AddDays(-1);
+            model.EndDate = DateTime.Today.AddDays(2);
+
+            var result = validator.Validate(model);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, e =>
+                e.PropertyName == nameof(BookingRequestViewModel.StartDate) &&
+                e.ErrorMessage == "StartDate must be less than EndDate.");
         }
 
         #endregion

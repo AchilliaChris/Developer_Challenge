@@ -2,7 +2,10 @@
   <Folder Name="/Application/">
     <Project Path="Application/DataAccess/DataAccess.csproj" />
     <Project Path="Application/DeveloperChallenge/DeveloperChallenge.csproj" />
+    <Project Path="Application/HotelsApiFunctions/HotelsApiFunctions.csproj" />
     <Project Path="Application/HotelsAPIs/HotelsAPIs.csproj" />
+    <Project Path="Application/ExistingBookingFunctions/ExistingBookingFunctions.csproj" />
+    <Project Path="Application/BookingFunctions/BookingFunctions.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
@@ -12,5 +15,5 @@
   <Folder Name="/Tests/">
     <Project Path="Tests/HotelsApiIntegrationTests/HotelsApiIntegrationTests.csproj" />
     <Project Path="Tests/HotelsApiUnitTests/HotelsApiUnitTests.csproj" />
-  </Folder>
+  </Folder> 
 </Solution>

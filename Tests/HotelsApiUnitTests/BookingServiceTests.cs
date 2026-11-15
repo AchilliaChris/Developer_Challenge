@@ -151,14 +151,16 @@ namespace HotelsApiUnitTests
         }
 
         [Fact]
-        public async Task GetBookingByReference_NotFound_ThrowsException()
+        public async Task GetBookingByReference_NotFound_ReturnsEmptyRoomBookings()
         {
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
             var service = CreateService(context);
 
-            var ex = await Assert.ThrowsAsync<Exception>(() => service.GetBookingByReference("DOESNOTEXIST"));
-            Assert.Contains("Booking not found", ex.Message);
+            var response = await service.GetBookingByReference("");
+
+            Assert.NotNull(response);
+            Assert.True(response.RoomBookings == null || !response.RoomBookings.Any());
         }
 
         [Fact]
@@ -957,28 +959,31 @@ namespace HotelsApiUnitTests
         }
 
         [Fact]
-        public async Task GetBookingByReference_EmptyReference_ThrowsException()
+        public async Task GetBookingByReference_EmptyReference_ReturnsEmptyRoomBookings()
         {
             // Test GetBookingByReference with empty string
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
             var service = CreateService(context);
 
-            var ex = await Assert.ThrowsAsync<Exception>(() => service.GetBookingByReference(""));
+            var response = await service.GetBookingByReference("");
 
-            Assert.Contains("Booking not found", ex.Message);
+            Assert.NotNull(response);
+            Assert.True(response.RoomBookings == null || !response.RoomBookings.Any());
         }
 
         [Fact]
-        public async Task GetBookingByReference_NullReference_ThrowsException()
+        public async Task GetBookingByReference_NullReference_ReturnsEmptyRoomBookings()
         {
             // Test GetBookingByReference with null reference
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
             var service = CreateService(context);
 
-            var ex = await Assert.ThrowsAsync<Exception>(() => service.GetBookingByReference(null!));
-            Assert.NotNull(ex);
+            var response = await service.GetBookingByReference(null);
+
+            Assert.NotNull(response);
+            Assert.True(response.RoomBookings == null || !response.RoomBookings.Any());
         }
 
         [Fact]

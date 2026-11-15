@@ -19,8 +19,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Sqids" Version="3.2.1" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.0" />
-    <PackageReference Include="System.Linq.AsyncEnumerable" Version="11.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

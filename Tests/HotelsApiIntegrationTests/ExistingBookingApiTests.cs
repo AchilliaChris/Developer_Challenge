@@ -17,12 +17,15 @@ namespace HotelsApiIntegrationTests
         }
 
         [Fact]
-        public async Task GetBooking_ReturnsInternalServerError_WhenBookingReferenceDoesNotExist()
+        public async Task GetBooking_ReturnsEmptyRoomBookings_WhenBookingReferenceDoesNotExist()
         {
             var client = _factory.CreateClient();
             var bookingReference = "NONEXISTENT123";
             var response = await client.GetAsync($"/ExistingBooking/findbooking?BookingReference={bookingReference}");
-            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            response.EnsureSuccessStatusCode();
+            var responseContent = await response.Content.ReadFromJsonAsync<BookingResponseViewModel>();
+            Assert.NotNull(responseContent);
+            Assert.True(responseContent.RoomBookings == null || !responseContent.RoomBookings.Any());
         }
 
         [Fact]
@@ -42,12 +45,15 @@ namespace HotelsApiIntegrationTests
         }
 
         [Fact]
-        public async Task GetBooking_ReturnsInternalServerError_WhenBookingNotFound()
+        public async Task GetBooking_ReturnsEmptyRoomBookings_WhenBookingNotFound()
         {
             var client = _factory.CreateClient();
             var bookingReference = "REF-001";
             var response = await client.GetAsync($"/ExistingBooking/findbooking?BookingReference={bookingReference}");
-            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            response.EnsureSuccessStatusCode();
+            var responseContent = await response.Content.ReadFromJsonAsync<BookingResponseViewModel>();
+            Assert.NotNull(responseContent);
+            Assert.True(responseContent.RoomBookings == null || !responseContent.RoomBookings.Any());
         }
     }
 }

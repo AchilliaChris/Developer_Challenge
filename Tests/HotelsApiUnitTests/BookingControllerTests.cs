@@ -16,7 +16,7 @@ namespace HotelsApiUnitTests
         {
             var hs = hotelService ?? new Mock<IHotelService>();
             var bs = bookingService ?? new Mock<IBookingService>();
-            var logger = NullLogger<HotelsController>.Instance;
+            var logger = NullLogger<BookingController>.Instance;
             return new BookingController(hs.Object, bs.Object, logger);
         }
 

@@ -33,6 +33,8 @@ Scenarios 1, 2 and 3 are excluded using the following conditions: The start or e
 Whilst the linq queries are sufficient for demonstration of the principles involved, for a production-ready application it would be better to use stored procedures for complex queries to improve performance and maintainability. This would require mocking in the unit tests and additional integration testing to ensure full functionality.
 The booking could be constructed as a single transaction with a try cath to allow rollback in case of any errors during the booking process.    This would prevent orphaned records in the event of a failure during the booking process.
 
+The Azure Functions are duplicates of the API endpoints and are not required for the application to function. They are included to demonstrate how the same functionality could be implemented in a serverless architecture. The Azure Functions can be removed if not required.
+
 Testing is limited to services,  controllers and validators . There may be further tests required for a production-ready application, including integration tests and end-to-end tests to ensure the entire booking process works as expected.
 The application currently does not handle time zones. All date and time values are assumed to be in the server's local time zone. For a production application, it would be important to standardize on a specific time zone (e.g., UTC) and convert all date and time values accordingly to avoid issues with bookings across different time zones.
 The application uses dependency injection to manage service lifetimes and dependencies. Services such as the DbContext, repositories, and business logic services are registered in the Startup.cs file.

@@ -38,7 +38,7 @@ namespace DeveloperChallenge
             if (booking == null)
             {
                 logger.LogError($"Booking not found: {bookingReference}");
-                throw new Exception($"Booking not found: {bookingReference}");
+                return new BookingResponseViewModel();
             }
             var bookingResponse = new BookingResponseViewModel
             {
@@ -60,7 +60,9 @@ namespace DeveloperChallenge
         public async Task<(BookingResponseViewModel bookingResponse, string message)> CreateBooking(BookingRequestViewModel BookingRequest)
         {
             BookingResponseViewModel bookingResponse = new BookingResponseViewModel();
-
+            double totalPrice = 0;
+            /* This assumes the EndDate is the last night of occupation and you actually check out the following morning */
+            int numberOfDays = (BookingRequest.EndDate - BookingRequest.StartDate).Days + 1;
             Customer customer = GetCustomer(BookingRequest.Customer);
             var hotel = context.Hotels.FirstOrDefault(h => h.Name == BookingRequest.Hotel.Name);
             if (hotel == null)
@@ -85,14 +87,12 @@ namespace DeveloperChallenge
                     logger.LogError(errorMessage);
                     return (bookingResponse, errorMessage);
                 }
+                else
+                {
+                    totalPrice += roomEntity.PricePerNight * numberOfDays;
+                }
             }
-            /* This assumes the EndDate is the last night of occupation and you actually check out the following morning */
-            int numberOfDays = (BookingRequest.EndDate - BookingRequest.StartDate).Days + 1;
-            double totalPrice = 0;
-            foreach (var room in BookingRequest.Rooms)
-            {
-                totalPrice += room.PricePerNight * numberOfDays;
-            }
+                       
             var bookingReference = GetBookingReference();
             bookingResponse.BookingReference = bookingReference;
             bookingResponse.CustomerName = $"{BookingRequest.Customer.FirstName} {BookingRequest.Customer.LastName}";

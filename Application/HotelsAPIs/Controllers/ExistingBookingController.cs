@@ -22,7 +22,7 @@ namespace HotelsAPIs.Controllers
         [HttpGet(Name = "GetBooking")]
         public async Task<BookingResponseViewModel> GetBooking(string BookingReference)
         {
-            // TO DO: Implement booking retrieval logic here
+            //  booking retrieval logic here
             return await bookingService.GetBookingByReference(BookingReference);
         }
     }

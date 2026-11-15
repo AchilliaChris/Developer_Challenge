@@ -11,11 +11,11 @@ namespace HotelsAPIs.Controllers
     {
         private readonly IHotelService hotelService;
         private readonly IBookingService bookingService;
-        private readonly ILogger<HotelsController> logger;
+        private readonly ILogger<BookingController> logger;
        // private readonly IMapper mapper;
         public BookingController(IHotelService _hotelService,
             IBookingService _bookingService,
-            ILogger<HotelsController> _logger)
+            ILogger<BookingController> _logger)
         {
             hotelService = _hotelService;
             bookingService = _bookingService;
