@@ -1,8 +1,5 @@
 ﻿using DeveloperChallenge.ViewModels;
 using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DeveloperChallenge.Validators
 {

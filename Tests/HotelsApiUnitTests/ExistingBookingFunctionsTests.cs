@@ -1,7 +1,3 @@
-using System.Collections.Specialized;
-using System.Net;
-using System.Security.Claims;
-using System.Text;
 using Azure.Core.Serialization;
 using DeveloperChallenge;
 using DeveloperChallenge.ViewModels;
@@ -10,8 +6,11 @@ using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
+using System.Collections.Specialized;
+using System.Net;
+using System.Security.Claims;
+using System.Text;
 
 namespace HotelsApiUnitTests;
 

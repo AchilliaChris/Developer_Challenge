@@ -1,20 +1,19 @@
+using Azure.Core.Serialization;
+using BookingFunctions;
+using DataAccess;
+using DeveloperChallenge;
+using DeveloperChallenge.Validators;
+using DeveloperChallenge.ViewModels;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using System.Collections.Specialized;
 using System.Net;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
-using Azure.Core.Serialization;
-using BookingFunctions;
-using DataAccess;
-using DeveloperChallenge;
-using DeveloperChallenge.ViewModels;
-using DeveloperChallenge.Validators;
-using Microsoft.Azure.Functions.Worker;
-using Microsoft.Azure.Functions.Worker.Http;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-using Moq;
 
 namespace HotelsApiUnitTests;
 

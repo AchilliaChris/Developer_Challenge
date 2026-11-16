@@ -12,7 +12,7 @@ namespace DeveloperChallenge
         private readonly SqidsEncoder<int> sqids;
         private readonly HotelsDbContext context;
         private readonly ILogger<BookingService> logger;
-        IRoomBookingService roomBookingService;
+        private readonly IRoomBookingService roomBookingService;
         public BookingService(SqidsEncoder<int> _sqids,
             HotelsDbContext _context,
              ILogger<BookingService> _logger,

@@ -3,14 +3,9 @@ using DeveloperChallenge;
 using DeveloperChallenge.Validators;
 using DeveloperChallenge.ViewModels;
 using FluentValidation;
-using Google.Protobuf.Compiler;
-using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using OpenTelemetry;
 using Sqids;
 
 var builder = FunctionsApplication.CreateBuilder(args);

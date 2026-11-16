@@ -2,7 +2,6 @@ using DeveloperChallenge;
 using DeveloperChallenge.Mappers;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using Microsoft.Extensions.Logging;
 using System.Net;
 
 namespace HotelsApiFunctions

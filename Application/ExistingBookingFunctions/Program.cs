@@ -1,11 +1,7 @@
 using Azure.Monitor.OpenTelemetry.Exporter;
-using Microsoft.Azure.Functions.Worker;
+using DeveloperChallenge;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using OpenTelemetry;
-using DeveloperChallenge;
 using Microsoft.EntityFrameworkCore;
 using Sqids;
 
@@ -28,7 +24,6 @@ builder.Services.AddSingleton(new SqidsEncoder<int>(new()
 builder.Services.AddDbContext<DataAccess.HotelsDbContext>(options =>
                     options.UseSqlServer(dBConnectionString,
                     options => options.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
-builder.Services.AddScoped<IHotelService, HotelService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IRoomBookingService, RoomBookingService>();
 

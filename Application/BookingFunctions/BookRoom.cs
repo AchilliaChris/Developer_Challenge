@@ -1,16 +1,11 @@
 using DeveloperChallenge;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Azure.Functions.Worker;
-using Microsoft.Extensions.Logging;
-using System.Net;
 using DeveloperChallenge.ViewModels;
-using DeveloperChallenge.Validators;
-using DeveloperChallenge.Mappers;
-using Microsoft.Azure.Functions.Worker.Http;
 using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using System.Net;
 
 namespace BookingFunctions;
 

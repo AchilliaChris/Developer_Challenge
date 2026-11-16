@@ -1,8 +1,6 @@
 ﻿using DeveloperChallenge.Validators;
 using DeveloperChallenge.ViewModels;
 using System.ComponentModel.DataAnnotations;
-using FluentValidation;
-using FluentValidation.TestHelper;
 
 namespace HotelsApiUnitTests
 {
