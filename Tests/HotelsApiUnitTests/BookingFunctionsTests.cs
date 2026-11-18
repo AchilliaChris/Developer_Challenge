@@ -136,7 +136,8 @@ public class BookingFunctionsTests
     [Fact]
     public async Task GetAvailableHotelRooms_WhenRequiredQueryValuesAreMissing_ReturnsBadRequest()
     {
-        var function = CreateAvailableHotelRoomsFunction();
+        var hotelService = new Mock<IHotelService>();
+        var function = CreateAvailableHotelRoomsFunction(hotelService);
         var request = CreateAvailableRoomsRequest(startDate: DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"));
 
         var result = await function.GetAvailableHotelRooms(request);
@@ -145,6 +146,25 @@ public class BookingFunctionsTests
         result.Body.Position = 0;
         var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
         Assert.Contains("Please provide startDate, endDate, and numberOfGuests", body);
+        hotelService.Verify(s => s.GetAvailableHotelRooms(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("not-a-date", "2")]
+    [InlineData("2026-11-20", "not-a-number")]
+    public async Task GetAvailableHotelRooms_WhenQueryValuesHaveInvalidFormat_ReturnsBadRequest(string startDate, string numberOfGuests)
+    {
+        var hotelService = new Mock<IHotelService>();
+        var function = CreateAvailableHotelRoomsFunction(hotelService);
+        var request = CreateAvailableRoomsRequest(startDate, DateTime.Today.AddDays(3).ToString("yyyy-MM-dd"), numberOfGuests);
+
+        var result = await function.GetAvailableHotelRooms(request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        result.Body.Position = 0;
+        var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
+        Assert.Equal("Invalid date or number format.", body);
+        hotelService.Verify(s => s.GetAvailableHotelRooms(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int>()), Times.Never);
     }
 
     [Fact]
@@ -186,6 +206,44 @@ public class BookingFunctionsTests
         result.Body.Position = 0;
         var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
         Assert.Contains("The Booking Request supplied to the booking service contained errors.", body);
+    }
+
+    [Fact]
+    public async Task Booking_WhenServiceReturnsNullBooking_ReturnsNotFoundWithServiceMessage()
+    {
+        var bookingService = new Mock<IBookingService>();
+        bookingService
+            .Setup(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()))
+            .ReturnsAsync((null!, "No booking was created"));
+        var function = CreateBookingFunction(bookingService);
+        var request = CreateBookingRequest(CreateValidBookingRequest());
+
+        var result = await function.Booking(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
+        result.Body.Position = 0;
+        var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
+        Assert.Equal("No booking was created", body);
+        bookingService.Verify(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Booking_WhenServiceReturnsNoRoomBookings_ReturnsNotFoundWithServiceMessage()
+    {
+        var bookingService = new Mock<IBookingService>();
+        bookingService
+            .Setup(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()))
+            .ReturnsAsync((new BookingResponseViewModel { RoomBookings = new List<RoomBookingResponseViewModel>() }, "No rooms were booked"));
+        var function = CreateBookingFunction(bookingService);
+        var request = CreateBookingRequest(CreateValidBookingRequest());
+
+        var result = await function.Booking(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
+        result.Body.Position = 0;
+        var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
+        Assert.Equal("No rooms were booked", body);
+        bookingService.Verify(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()), Times.Once);
     }
 
     [Fact]

@@ -7,15 +7,14 @@ namespace DeveloperChallenge.Validators
     {
         public BookingRequestViewModelValidator()
         {
-            RuleFor(x => x.Customer).NotNull().WithMessage("Customer must be specified.");
-            RuleFor(x => x.Customer.Email).EmailAddress().WithMessage("Customer email must be a valid email address.")
-                .EmailAddress().WithMessage("A valid email address is required.");
-            RuleFor(x => x.Customer.Phone).NotEmpty().WithMessage("Customer phone number must be specified.")
-                .Matches(@"^\+?[0-9\s\-\(\)]{7,}$").WithMessage("Customer phone number must be a valid phone number.");
-            RuleFor(x => x.Hotel).NotNull().WithMessage("Hotel must be specified.");
-            RuleFor(x => x.Rooms).NotNull().WithMessage("Rooms must be specified.");
-            RuleFor(x => x.StartDate).LessThan(x => x.EndDate).WithMessage("StartDate must be less than EndDate.").Must(NotPreviousDate).WithMessage("StartDate must be less than EndDate.");
-            RuleFor(x => x.EndDate).GreaterThan(x => x.StartDate).WithMessage("EndDate must be greater than StartDate.");            
+            RuleFor(x => x.Customer)
+                .NotNull()
+                .WithMessage("Customer must be specified.")
+                .SetValidator(new CustomerViewModelValidator());
+            RuleFor(x => x.Hotel).NotNull().NotEmpty().WithMessage("Hotel must be specified.");
+            RuleFor(x => x.Rooms).NotNull().NotEmpty().WithMessage("Rooms must be specified.");
+            RuleFor(x => x.StartDate).NotNull().NotEmpty().WithMessage("StartDate must be specified.").LessThanOrEqualTo(x => x.EndDate).WithMessage("StartDate must be less than EndDate.").Must(NotPreviousDate).WithMessage("StartDate must be a future date.");
+            RuleFor(x => x.EndDate).NotNull().NotEmpty().WithMessage("EndDate must be specified.").GreaterThanOrEqualTo(x => x.StartDate).WithMessage("EndDate must be greater than StartDate.");            
         }
 
         private bool NotPreviousDate(DateTime dateTime)

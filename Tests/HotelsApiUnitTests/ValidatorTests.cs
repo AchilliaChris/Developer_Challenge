@@ -627,13 +627,18 @@ namespace HotelsApiUnitTests
         }
 
         [Fact]
-        public void BookingRequestViewModelValidator_WithMissingCustomer_ThrowsNullReferenceException()
+        public void BookingRequestViewModelValidator_WithMissingCustomer_FailsValidationWithoutNestedErrors()
         {
             var validator = new BookingRequestViewModelValidator();
             var model = CreateValidBookingRequest();
             model.Customer = null!;
 
-            Assert.Throws<NullReferenceException>(() => validator.Validate(model));
+            var result = validator.Validate(model);
+
+            Assert.False(result.IsValid);
+            Assert.Single(result.Errors);
+            Assert.Equal("Customer", result.Errors[0].PropertyName);
+            Assert.Equal("Customer must be specified.", result.Errors[0].ErrorMessage);
         }
 
         [Fact]
@@ -695,7 +700,7 @@ namespace HotelsApiUnitTests
             Assert.False(result.IsValid);
             Assert.Contains(result.Errors, e =>
                 e.PropertyName == nameof(BookingRequestViewModel.StartDate) &&
-                e.ErrorMessage == "StartDate must be less than EndDate.");
+                e.ErrorMessage == "StartDate must be a future date.");
         }
 
         #endregion
