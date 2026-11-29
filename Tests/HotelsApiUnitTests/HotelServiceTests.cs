@@ -2,6 +2,7 @@
 using DeveloperChallenge;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace HotelsApiUnitTests
 {
@@ -96,6 +97,52 @@ namespace HotelsApiUnitTests
             var result = await service.GetAvailableHotelRooms(DateTime.Today, DateTime.Today.AddDays(1), 1);
             Assert.NotNull(result);
             Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetAvailableHotelRooms_WhenPeriodIsInvalid_ThrowsArgumentException()
+        {
+            using var context = CreateInMemoryContext(Guid.NewGuid().ToString());
+            var service = CreateService(context);
+
+            var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
+                service.GetAvailableHotelRooms(DateTime.Today.AddDays(1), DateTime.Today.AddDays(1), 1));
+
+            Assert.Equal("startDate must be before endDate.", exception.Message);
+        }
+
+        [Fact]
+        public async Task GetAvailableHotelRooms_WhenHotelHasNoRooms_ExcludesHotel()
+        {
+            using var context = CreateInMemoryContext(Guid.NewGuid().ToString());
+            context.Hotels.Add(new Hotel { Name = "RoomlessHotel", Phone = "123", Address = "Address" });
+            await context.SaveChangesAsync();
+            var service = CreateService(context);
+
+            var result = await service.GetAvailableHotelRooms(DateTime.Today.AddDays(1), DateTime.Today.AddDays(2), 1);
+
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetAvailableHotelRooms_WhenAvailabilityCheckFails_ExcludesRoom()
+        {
+            using var context = CreateInMemoryContext(Guid.NewGuid().ToString());
+            var hotel = new Hotel { Name = "Hotel", Phone = "123", Address = "Address" };
+            hotel.Rooms.Add(new Room { RoomNumber = 1, Capacity = 2, PricePerNight = 50, RoomBookings = new List<RoomBooking>() });
+            context.Hotels.Add(hotel);
+            await context.SaveChangesAsync();
+
+            var roomBookingService = new Mock<IRoomBookingService>();
+            roomBookingService
+                .Setup(service => service.RoomBooked(It.IsAny<Room>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+                .ThrowsAsync(new InvalidOperationException("availability check failed"));
+            var service = new HotelService(context, roomBookingService.Object, Microsoft.Extensions.Logging.Abstractions.NullLogger<HotelService>.Instance);
+
+            var result = await service.GetAvailableHotelRooms(DateTime.Today.AddDays(1), DateTime.Today.AddDays(2), 1);
+
+            Assert.Empty(result);
+            roomBookingService.Verify(service => service.RoomBooked(It.IsAny<Room>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Once);
         }
 
         [Fact]

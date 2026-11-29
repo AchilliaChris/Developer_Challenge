@@ -705,6 +705,61 @@ namespace HotelsApiUnitTests
 
         #endregion
 
+        #region GuestCapacityAttribute tests
+
+        private class GuestCapacityModel
+        {
+            [GuestCapacity(nameof(Capacity))]
+            public object? Guests { get; set; }
+
+            public int Capacity { get; set; }
+        }
+
+        [Fact]
+        public void GuestCapacity_WhenGuestCountFitsCapacity_PassesValidation()
+        {
+            var model = new GuestCapacityModel
+            {
+                Guests = new List<string> { "Guest 1", "Guest 2" },
+                Capacity = 2
+            };
+
+            var valid = TryValidate(model, out var results);
+
+            Assert.True(valid);
+            Assert.Empty(results);
+        }
+
+        [Fact]
+        public void GuestCapacity_WhenGuestCountExceedsCapacity_FailsValidation()
+        {
+            var model = new GuestCapacityModel
+            {
+                Guests = new List<string> { "Guest 1", "Guest 2", "Guest 3" },
+                Capacity = 2
+            };
+
+            var valid = TryValidate(model, out var results);
+
+            Assert.False(valid);
+            Assert.Equal("Guest number cannot exceed room capacity", Assert.Single(results).ErrorMessage);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("not-a-collection")]
+        public void GuestCapacity_WhenGuestsAreNotACollection_FailsValidation(object? guests)
+        {
+            var model = new GuestCapacityModel { Guests = guests, Capacity = 2 };
+
+            var valid = TryValidate(model, out var results);
+
+            Assert.False(valid);
+            Assert.Equal("Guest required for a room", Assert.Single(results).ErrorMessage);
+        }
+
+        #endregion
+
         #region Combined Validation Tests
 
         private class CombinedValidationModel
