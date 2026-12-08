@@ -20,7 +20,7 @@ jobs:
                 env:
                     SA_PASSWORD: "f035fc9e-9275-43dc-b564-e1d9c881d53e" #update password as needed
                     ACCEPT_EULA: "Y"
-                    MSSQL_PID: WINDELL-I1N5OKC
+                    MSSQL_PID: ""
                 ports:
                     - 1433:1433
 
@@ -37,7 +37,7 @@ jobs:
           dotnet tool install --global dotnet-ef
           dotnet tool restore
     - name: Create Db
-      run: dotnet ef database update --context HotelsDbContext --project Application/DataAccess/DataAccess.csproj --startup-project Application/HotelsAPIs/HotelsAPIs.csproj
+      run: dotnet ef database update --connectionstring "Data Source=localhost;Initial Catalog=HotelsDb;Integrated Security=True;Trust Server Certificate=True" --context HotelsDbContext --project Application/DataAccess/DataAccess.csproj --startup-project Application/HotelsAPIs/HotelsAPIs.csproj
 
     - name: Build
       run: dotnet build --no-restore
