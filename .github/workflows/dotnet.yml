@@ -38,7 +38,7 @@ jobs:
           dotnet tool restore
           
     - name: Create Db
-      run: dotnet ef database update --context HotelsDbContext --project /home/runner/work/Developer_Challenge/DataAccess/HotelsDbContext.cs 
+      run: dotnet ef database update --context HotelsDbContext --project AchilliaChris/Developer_Challenge/DataAccess/HotelsDbContext.cs 
     - name: Build
       run: dotnet build --no-restore
     - name: Test
