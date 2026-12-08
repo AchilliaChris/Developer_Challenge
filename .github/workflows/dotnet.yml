@@ -32,8 +32,12 @@ jobs:
         dotnet-version: 11.0.x
     - name: Restore dependencies
       run: dotnet restore
+    - name: install dotnet tools
+      run: |
+          dotnet new tool-manifest
+          dotnet tool install dotnet-ef
     - name: Create Db
-      run: DataAccess/Update-Database
+      run: dotnet ef update-database --project DataAccess/
     - name: Build
       run: dotnet build --no-restore
     - name: Test
