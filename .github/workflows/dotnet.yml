@@ -42,6 +42,6 @@ jobs:
       run: dotnet build --no-restore
 
     - name: Create Db
-      run: dotnet ef database update --context HotelsDbContext --project /AchilliaChris/Developer_Challenge/DataAccess/HotelsDbContext.cs 
+      run: dotnet ef database update --context HotelsDbContext --project AchilliaChris/Developer_Challenge/DataAccess/HotelsDbContext.cs 
     - name: Test
       run: dotnet test --no-build --verbosity normal
