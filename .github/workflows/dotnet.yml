@@ -14,6 +14,16 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    services:
+            sqlserver:
+                image: mcr.microsoft.com/mssql/server:2025-latest
+                env:
+                    SA_PASSWORD: "f035fc9e-9275-43dc-b564-e1d9c881d53e" #update password as needed
+                    ACCEPT_EULA: "Y"
+                    MSSQL_PID: WINDELL-I1N5OKC
+                ports:
+                    - 1433:1433
+
     steps:
     - uses: actions/checkout@v4
     - name: Setup .NET
@@ -22,6 +32,8 @@ jobs:
         dotnet-version: 11.0.x
     - name: Restore dependencies
       run: dotnet restore
+    - name: Create Db
+      run: DataAccess/Update-Database
     - name: Build
       run: dotnet build --no-restore
     - name: Test
