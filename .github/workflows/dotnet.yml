@@ -40,7 +40,7 @@ jobs:
           dotnet tool install --global dotnet-ef
           dotnet tool restore
     - name: Create Db
-      run: dotnet ef database update --connectionstring "Data Source=localhost;Initial Catalog=HotelsDb;Integrated Security=True;Trust Server Certificate=True" --context HotelsDbContext --project Application/DataAccess/DataAccess.csproj --startup-project Application/HotelsAPIs/HotelsAPIs.csproj
+      run: dotnet ef database update --context HotelsDbContext --project Application/DataAccess/DataAccess.csproj --startup-project Application/HotelsAPIs/HotelsAPIs.csproj
 
     - name: Build
       run: dotnet build --no-restore
