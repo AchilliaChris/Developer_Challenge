@@ -34,10 +34,11 @@ jobs:
       run: dotnet restore
     - name: install dotnet tools
       run: |
-          dotnet new tool-manifest
-          dotnet tool install dotnet-ef
+          dotnet tool install --global dotnet-ef
+          dotnet tool restore
+          
     - name: Create Db
-      run: dotnet ef update-database --project DataAccess/
+      run: dotnet ef database update --context HotelsDbContext --project DataAccess/ 
     - name: Build
       run: dotnet build --no-restore
     - name: Test
