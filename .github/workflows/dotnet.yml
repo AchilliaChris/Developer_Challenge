@@ -25,7 +25,7 @@ jobs:
                     - 1433:1433
 
     env:
-      ConnectionStrings__DefaultConnection: "server=127.0.0.1;database=HotelsDb;uid=sa;pwd=f035fc9e-9275-43dc-b564-e1d9c881d53e"
+      ConnectionStrings__DefaultConnection: "server=127.0.0.1;database=HotelsDb;uid=sa;pwd=f035fc9e-9275-43dc-b564-e1d9c881d53e;TrustServerCertificate=True"
 
     steps:
     - uses: actions/checkout@v6
