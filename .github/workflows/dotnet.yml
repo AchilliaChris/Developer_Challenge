@@ -37,7 +37,7 @@ jobs:
           dotnet tool install --global dotnet-ef
           dotnet tool restore
     - name: Create Db
-      run: dotnet ef database update --context HotelsDbContext.cs --project /home/runner/work/Developer_Challenge/DataAccess/DataAccess.csproj   
+      run: dotnet ef database update --context HotelsDbContext.cs --project /home/runner/work/Developer_Challenge/DataAccess  
 
     - name: Build
       run: dotnet build --no-restore
