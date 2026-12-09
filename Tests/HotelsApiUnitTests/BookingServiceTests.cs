@@ -66,7 +66,6 @@ namespace HotelsApiUnitTests
 
             var response = await service.CreateBooking(request);
 
-            Assert.NotNull(response);
             Assert.NotNull(response.bookingResponse.BookingReference);
             // Number of days = (End - Start).Days +1 = 2. They stay on the first and second nights and check out the third morning.
             Assert.Equal(50.0 * 2, response.bookingResponse.TotalPrice);
@@ -542,7 +541,6 @@ namespace HotelsApiUnitTests
 
             var response = await service.CreateBooking(request);
 
-            Assert.NotNull(response);
             Assert.NotNull(response.bookingResponse.BookingReference);
             // 2 rooms * (50.0 + 75.0) = 250.0 for 2 nights
             Assert.Equal(250.0, response.bookingResponse.TotalPrice);
@@ -591,7 +589,6 @@ namespace HotelsApiUnitTests
 
             var response = await service.CreateBooking(request);
 
-            Assert.NotNull(response);
             Assert.NotNull(response.bookingResponse.BookingReference);
             // Single night = 1 day
             Assert.Equal(100.0, response.bookingResponse.TotalPrice);
@@ -641,7 +638,6 @@ namespace HotelsApiUnitTests
 
             var response = await service.CreateBooking(request);
 
-            Assert.NotNull(response);
             Assert.NotNull(response.bookingResponse.BookingReference);
             // Price: 50 * 3 nights = 150
             Assert.Equal(150.0, response.bookingResponse.TotalPrice);
@@ -878,7 +874,6 @@ namespace HotelsApiUnitTests
 
             var response = await service.CreateBooking(request);
 
-            Assert.NotNull(response);
             Assert.NotNull(response.bookingResponse.BookingReference);
             // 11 nights * 50 = 550
             Assert.Equal(550.0, response.bookingResponse.TotalPrice);
@@ -950,8 +945,6 @@ namespace HotelsApiUnitTests
             };
 
             var response = await service.CreateBooking(request);
-
-            Assert.NotNull(response);
             Assert.NotNull(response.bookingResponse.BookingReference);
             // (50 + 100 + 150) * 2 nights = 600
             Assert.Equal(600.0, response.bookingResponse.TotalPrice);
@@ -980,7 +973,7 @@ namespace HotelsApiUnitTests
             using var context = CreateInMemoryContext(dbName);
             var service = CreateService(context);
 
-            var response = await service.GetBookingByReference(null);
+            var response = await service.GetBookingByReference(null!);
 
             Assert.NotNull(response);
             Assert.True(response.RoomBookings == null || !response.RoomBookings.Any());

@@ -92,7 +92,7 @@ namespace HotelsApiUnitTests
             Assert.False(result);
         }
 
-        //[Fact]
+        [Fact]
         public async Task RoomBooked_TreatsAdjacentBeforeAsOverlap_WhenEndEqualsExistingStart()
         {
             // Current implementation uses inclusive Date comparisons; touching days are considered overlapping
