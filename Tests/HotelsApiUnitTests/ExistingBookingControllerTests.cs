@@ -53,7 +53,7 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync((BookingResponseViewModel?)null);
+                .ReturnsAsync((BookingResponseViewModel)null!);
 
             var controller = CreateController(bookingServiceMock);
 
@@ -112,8 +112,8 @@ namespace HotelsApiUnitTests
             string? bookingReference = null;
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
-                .Setup(s => s.GetBookingByReference((string?)null))
-                .ReturnsAsync((BookingResponseViewModel?)null);
+                .Setup(s => s.GetBookingByReference((string?)null!))
+                .ReturnsAsync((BookingResponseViewModel)null!);
 
             var controller = CreateController(bookingServiceMock);
 
@@ -122,7 +122,7 @@ namespace HotelsApiUnitTests
 
             // Assert
             Assert.Null(result);
-            bookingServiceMock.Verify(s => s.GetBookingByReference((string?)null), Times.Once);
+            bookingServiceMock.Verify(s => s.GetBookingByReference((string?)null!), Times.Once);
         }
 
         [Fact]
@@ -149,7 +149,7 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync((BookingResponseViewModel?)null);
+                .ReturnsAsync((BookingResponseViewModel)null!);
 
             var controller = CreateController(bookingServiceMock);
 
@@ -222,7 +222,7 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(It.IsAny<string>()))
-                .ReturnsAsync((BookingResponseViewModel?)null);
+                .ReturnsAsync((BookingResponseViewModel)null!);
 
             var controller = CreateController(bookingServiceMock);
 
@@ -337,7 +337,7 @@ namespace HotelsApiUnitTests
                 BookingReference = bookingReference,
                 CustomerName = "Customer",
                 TotalPrice = 0.0,
-                RoomBookings = null
+                RoomBookings = null!
             };
 
             var bookingServiceMock = new Mock<IBookingService>();
@@ -507,7 +507,7 @@ namespace HotelsApiUnitTests
             var expected = new BookingResponseViewModel
             {
                 BookingReference = bookingReference,
-                CustomerName = null,
+                CustomerName = null!,
                 TotalPrice = 150.0
             };
 

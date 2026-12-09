@@ -42,8 +42,10 @@ namespace HotelsApiUnitTests
               var result = await controller.GetHotelByName(name);
 
             // Assert
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+            ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            //IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
+            //if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
               var array = enumerable.ToArray();
               Assert.Equal(2, array.Length);
               Assert.Contains(array, h => h.Name == "Hilton Downtown");
@@ -67,8 +69,10 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+            ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            //IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
+            //if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
             HotelViewModel[] array = enumerable.ToArray();
             Assert.Empty(array);
         }
@@ -166,8 +170,8 @@ namespace HotelsApiUnitTests
 
             // Assert
 
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+                             ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
             var array = enumerable.ToArray();
             Assert.Empty(array);
             
@@ -233,8 +237,8 @@ namespace HotelsApiUnitTests
 
             // Assert
 
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+                                 ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
             var array = enumerable.ToArray();
             Assert.Single(array);
             Assert.Equal("Marriott Downtown", array[0].Name);
@@ -267,8 +271,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert           
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+                                                             ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
             var array = enumerable.ToArray();
             Assert.Equal(50, array.Length);
             Assert.All(array, hotel => Assert.NotNull(hotel.Name));
@@ -297,8 +301,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+                         ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
             var array = enumerable.ToArray();
             Assert.NotNull(array);
             Assert.NotEmpty(array);
@@ -387,7 +391,7 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
+            var enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
             Assert.NotNull(enumerable);
             Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(enumerable);
         }
@@ -437,7 +441,7 @@ namespace HotelsApiUnitTests
             var name = "NullFieldsHotel";
             var hotelEntities = new List<Hotel>
             {
-                new Hotel { HotelId = 1, Name = "Hotel A", Address = null, Phone = null }
+                new Hotel { HotelId = 1, Name = "Hotel A", Address = null!, Phone = null! }
             };
 
             var hotelServiceMock = new Mock<IHotelService>();
@@ -451,8 +455,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
+                ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
             var array = enumerable.ToArray();
             Assert.Single(array);
             Assert.NotNull(array[0].Name);
