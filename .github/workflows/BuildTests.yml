@@ -58,4 +58,4 @@ jobs:
       uses: SonarSource/sonarqube-scan-action@v8.5.1 # Ex: v8.5.1, See the latest version at https://github.
             env:
             SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-            SONAR_HOST_URL: https://sonarcloud.io
+            SONAR_HOST_URL: ${{secrets.SONAR_HOST_URL}}
