@@ -55,11 +55,11 @@ jobs:
 
 
     - name: SonarQube Scan
-      uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # Ex: v8.5.1, See the latest version at https://github.
+      uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
       env:
-            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-            SONAR_HOST_URL: ${{secrets.SONAR_HOST_URL}}
-     with:
-        args: >
-          -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
-          -Dsonar.organization=${{ secrets.ORGANISATION }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
+            -Dsonar.organization=${{ secrets.ORGANISATION }}
