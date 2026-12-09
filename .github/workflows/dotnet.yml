@@ -34,7 +34,11 @@ jobs:
       with:
         dotnet-version: 11.0.x
     - name: Restore dependencies
-      run: dotnet restore
+      run: |
+            dotnet restore
+            dotnet restore Application/ExistingBookingFunctions/ExistingBookingFunctions.csproj
+            dotnet restore Application/HotelsApiFunctions/HotelsApiFunctions.csproj
+            dotnet restore Application/BookingFunctions/BookingFunctions.csproj
     - name: install dotnet tools
       run: |
           dotnet tool install --global dotnet-ef
