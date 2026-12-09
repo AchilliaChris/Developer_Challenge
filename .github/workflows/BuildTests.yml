@@ -51,15 +51,16 @@ jobs:
 
     
     - name: Test
-      run: dotnet test --no-build --verbosity normal -m:1 \
-          /p:CollectCoverage=true \
-          /p:CoverletOutput=../TestResults/ \
-          /p:MergeWith="../TestResults/coverage.json"
+      run: |
+                 dotnet test --no-build --verbosity normal --configuration Debug \
+                   --collect:"XPlat Code Coverage" \
+                        --results-directory TestResults
+
     - name: Upload The Coverage Report
       uses: actions/upload-artifact@v7
       with:
-          name: coverage_report
-          path: ../TestResults
+       name: coverage_report
+       path: TestResults
 
     - name: SonarQube Scan
       uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
