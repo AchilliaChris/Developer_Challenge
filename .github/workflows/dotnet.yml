@@ -18,14 +18,14 @@ jobs:
             sqlserver:
                 image: mcr.microsoft.com/mssql/server:2025-latest
                 env:
-                    SA_PASSWORD: "f035fc9e-9275-43dc-b564-e1d9c881d53e" #update password as needed
+                    SA_PASSWORD: ${{secrets.Password}} #update password as needed
                     ACCEPT_EULA: "Y"
                     MSSQL_PID: ""
                 ports:
                     - 1433:1433
 
     env:
-      ConnectionStrings__DefaultConnection: "server=127.0.0.1;database=HotelsDb;uid=sa;pwd=f035fc9e-9275-43dc-b564-e1d9c881d53e;TrustServerCertificate=True"
+      ConnectionStrings__DefaultConnection: ${{secrets.TestConnectionString}}
 
     steps:
     - uses: actions/checkout@v6
