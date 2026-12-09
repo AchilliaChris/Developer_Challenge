@@ -58,6 +58,6 @@ jobs:
       uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # Ex: v8.5.1, See the latest version at https://github.
       env:
             SONAR_projectKey: ${{secrets.DEVELOPER_CHALLENGE_PROJECT_KEY}}
-            SONAR_organization: ${{secrets.Organisation}}
+            SONAR_organization: ${{secrets.ORGANISATION}}
             SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
             SONAR_HOST_URL: ${{secrets.SONAR_HOST_URL}}
