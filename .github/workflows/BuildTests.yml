@@ -35,7 +35,7 @@ jobs:
         dotnet-version: 11.0.x
     - name: Restore dependencies
       run: |
-            dotnet restore
+            dotnet restore  #We have to restore the functions specifically as they are not referenced from the main startup project
             dotnet restore Application/ExistingBookingFunctions/ExistingBookingFunctions.csproj
             dotnet restore Application/HotelsApiFunctions/HotelsApiFunctions.csproj
             dotnet restore Application/BookingFunctions/BookingFunctions.csproj
