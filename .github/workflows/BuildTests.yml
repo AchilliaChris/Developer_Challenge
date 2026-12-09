@@ -52,3 +52,9 @@ jobs:
     
     - name: Test
       run: dotnet test --no-build --verbosity normal
+
+    - name: SonarQube Scan
+      uses: SonarSource/sonarqube-scan-action@v8.5.1 # Ex: v8.5.1, See the latest version at https://github.
+            env:
+            SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+            SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
