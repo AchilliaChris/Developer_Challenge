@@ -46,6 +46,18 @@ jobs:
     - name: Create Db
       run: dotnet ef database update --context HotelsDbContext --project Application/DataAccess/DataAccess.csproj --startup-project Application/HotelsAPIs/HotelsAPIs.csproj
 
+    - name: Install SonarScanner for .NET
+      run: dotnet tool install --global dotnet-sonarscanner
+
+    - name: Sonar begin
+      run: >
+        dotnet sonarscanner begin
+        /k:"${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}"
+        /o:"${{ secrets.ORGANISATION }}"
+        /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+        /d:sonar.host.url="${{ secrets.SONAR_HOST_URL }}"
+        /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+
     - name: Build
       run: dotnet build --no-restore
 
@@ -96,13 +108,5 @@ jobs:
             raise SystemExit("Coverage is below the required threshold")
         PY
 
-    - name: SonarQube Scan
-      uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
-      env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-      with:
-          args: >
-            -Dsonar.cs.opencover.reportsPaths=TestResults/**/coverage.opencover.xml 
-            -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
-            -Dsonar.organization=${{ secrets.ORGANISATION }}
+    - name: Sonar end
+      run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
