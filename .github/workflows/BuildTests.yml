@@ -55,6 +55,7 @@ jobs:
                  dotnet test --no-build --verbosity normal --configuration Debug \
                    --collect:"XPlat Code Coverage" \
                         --results-directory TestResults
+                        -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
 
     - name: Upload The Coverage Report
       uses: actions/upload-artifact@v7
@@ -71,15 +72,15 @@ jobs:
         import os
         import xml.etree.ElementTree as ET
 
-        reports = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
+        reports = glob.glob("TestResults/**/coverage.opencover.xml", recursive=True)
         if not reports:
-            raise SystemExit("No Cobertura coverage reports found")
+            raise SystemExit("No Opencover coverage reports found")
 
         covered = valid = 0
         for report in reports:
             root = ET.parse(report).getroot()
-            covered += int(root.attrib["lines-covered"])
-            valid = int(root.attrib["lines-valid"]) # both test projects run against the same code so there is only the one count of lines.
+            covered += int(root.attrib["visitedSequencePoints"])
+            valid = int(root.attrib["numSequencePoints"]) # both test projects run against the same code so there is only the one count of lines.
 
         percentage = covered * 100 / valid if valid else 0
         threshold = float(os.environ["COVERAGE_THRESHOLD"])
