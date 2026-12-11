@@ -54,7 +54,6 @@ jobs:
       run: |
                  dotnet test --no-build --verbosity normal --configuration Debug \
                    --collect:"XPlat Code Coverage" \
-                   -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \
                         --results-directory TestResults
 
     - name: Upload The Coverage Report
@@ -97,6 +96,11 @@ jobs:
       run: |
                  dotnet test --no-build --verbosity normal --configuration Debug \
                  -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \ 
+    - name: Upload SonarQube Coverage Report
+      uses: actions/upload-artifact@v7
+      with:
+       name: coverage_report
+       path: SonarQube
 
     - name: SonarQube Scan
       uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
@@ -105,6 +109,6 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
       with:
           args: >
-            -Dsonar.cs.opencover.reportsPaths=**/coverage.opencover.xml 
+            -Dsonar.cs.opencover.reportsPaths=SonarQube/**/coverage.opencover.xml 
             -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
             -Dsonar.organization=${{ secrets.ORGANISATION }}
