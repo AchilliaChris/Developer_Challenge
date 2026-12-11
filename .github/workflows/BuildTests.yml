@@ -99,7 +99,7 @@ jobs:
     - name: Upload SonarQube Coverage Report
       uses: actions/upload-artifact@v7
       with:
-       name: coverage_report
+       name: tests_report
        path: TestResults
 
     - name: SonarQube Scan
