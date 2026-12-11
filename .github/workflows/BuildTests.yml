@@ -54,7 +54,7 @@ jobs:
       run: |
                  dotnet test --no-build --verbosity normal --configuration Debug \
                    --collect:"XPlat Code Coverage" \
-                        --results-directory TestResults
+                        --results-directory TestResults \
                         -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
 
     - name: Upload The Coverage Report
