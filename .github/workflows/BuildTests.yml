@@ -95,7 +95,7 @@ jobs:
     - name: Tests For SonarQube
       run: |
                  dotnet test --no-build --verbosity normal --configuration Debug \
-                 -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \ 
+                 -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \
                     --results-directory SonarQubeResults
     
     - name: Upload SonarQube Coverage Report
