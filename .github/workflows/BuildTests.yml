@@ -92,6 +92,10 @@ jobs:
         if percentage < threshold:
             raise SystemExit("Coverage is below the required threshold")
         PY
+    - name: Tests For SonarQube
+      run: |
+                 dotnet test --no-build --verbosity normal --configuration Debug \
+                 -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \ 
 
     - name: SonarQube Scan
       uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
@@ -99,6 +103,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
       with:
-          args: >            
+          args: >
+            -Dsonar.cs.opencover.reportsPaths=**/coverage.opencover.xml 
             -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
             -Dsonar.organization=${{ secrets.ORGANISATION }}
