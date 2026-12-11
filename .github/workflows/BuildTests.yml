@@ -79,10 +79,10 @@ jobs:
         covered = valid = 0
         for report in reports:
             summary = ET.parse(report).getroot().find("Summary")
-          if summary is None:
-          raise SystemExit(f"No Summary element found in {report}")
-          covered += int(summary.attrib["visitedSequencePoints"])
-          valid = int(summary.attrib["numSequencePoints"]) # both test projects run against the same code so there is only the one count of lines.
+            if summary is None:
+            raise SystemExit(f"No Summary element found in {report}")
+            covered += int(summary.attrib["visitedSequencePoints"])
+            valid = int(summary.attrib["numSequencePoints"]) # both test projects run against the same code so there is only the one count of lines.
 
         percentage = covered * 100 / valid if valid else 0
         threshold = float(os.environ["COVERAGE_THRESHOLD"])
