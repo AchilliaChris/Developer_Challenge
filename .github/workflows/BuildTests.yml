@@ -52,7 +52,7 @@ jobs:
     
     - name: Test
       run: |
-                 dotnet test --no-build --verbosity normal --configuration Debug \            
+                 dotnet test --no-build --verbosity normal --configuration Debug \
                    --collect:"XPlat Code Coverage" \
                         --results-directory TestResults
 
