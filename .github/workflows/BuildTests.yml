@@ -100,7 +100,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
        name: coverage_report
-       path: SonarQube
+       path: TestResults
 
     - name: SonarQube Scan
       uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
@@ -109,6 +109,6 @@ jobs:
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
       with:
           args: >
-            -Dsonar.cs.opencover.reportsPaths=SonarQube/**/coverage.opencover.xml 
+            -Dsonar.cs.opencover.reportsPaths=TestResults/**/coverage.opencover.xml 
             -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
             -Dsonar.organization=${{ secrets.ORGANISATION }}
