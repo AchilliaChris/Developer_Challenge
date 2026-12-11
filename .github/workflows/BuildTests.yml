@@ -52,7 +52,7 @@ jobs:
     
     - name: Test
       run: |
-                 dotnet test --no-build --verbosity normal --configuration Debug \ #  -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \               
+                 dotnet test --no-build --verbosity normal --configuration Debug \            
                    --collect:"XPlat Code Coverage" \
                         --results-directory TestResults
 
@@ -99,7 +99,6 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
       with:
-          args: >
-            -Dsonar.cs.opencover.reportsPaths=**/coverage.opencover.xml
+          args: >            
             -Dsonar.projectKey=${{ secrets.DEVELOPER_CHALLENGE_PROJECT_KEY }}
             -Dsonar.organization=${{ secrets.ORGANISATION }}
