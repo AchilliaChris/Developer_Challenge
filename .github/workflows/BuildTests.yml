@@ -79,7 +79,7 @@ jobs:
         for report in reports:
             root = ET.parse(report).getroot()
             covered += int(root.attrib["lines-covered"])
-            valid = int(root.attrib["lines-valid"])
+            valid = int(root.attrib["lines-valid"]) # both test projects run against the same code so there is only the one count of lines.
 
         percentage = covered * 100 / valid if valid else 0
         threshold = float(os.environ["COVERAGE_THRESHOLD"])
