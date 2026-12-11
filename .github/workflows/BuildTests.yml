@@ -62,6 +62,37 @@ jobs:
        name: coverage_report
        path: TestResults
 
+    - name: Enforce coverage threshold
+      env:
+        COVERAGE_THRESHOLD: "80"
+      run: |
+        python3 - <<'PY'
+        import glob
+        import os
+        import xml.etree.ElementTree as ET
+
+        reports = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
+        if not reports:
+            raise SystemExit("No Cobertura coverage reports found")
+
+        covered = valid = 0
+        for report in reports:
+            root = ET.parse(report).getroot()
+            covered += int(root.attrib["lines-covered"])
+            valid += int(root.attrib["lines-valid"])
+
+        percentage = covered * 100 / valid if valid else 0
+        threshold = float(os.environ["COVERAGE_THRESHOLD"])
+        result = f"Line coverage: {percentage:.2f}% ({covered}/{valid}); required: {threshold:.2f}%"
+        print(result)
+
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            summary.write(f"## Coverage\n\n{result}\n")
+
+        if percentage < threshold:
+            raise SystemExit("Coverage is below the required threshold")
+        PY
+
     - name: SonarQube Scan
       uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
       env:
