@@ -96,7 +96,7 @@ jobs:
       run: |
                  dotnet test --no-build --verbosity normal --configuration Debug \
                  -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover \ 
-                     --results-directory SonarQubeResults
+                    --results-directory SonarQubeResults
     
     - name: Upload SonarQube Coverage Report
       uses: actions/upload-artifact@v7
