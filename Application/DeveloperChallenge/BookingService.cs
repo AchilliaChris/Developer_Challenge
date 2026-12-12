@@ -103,9 +103,33 @@ namespace DeveloperChallenge
                 BookingReference = bookingReference,
                 TotalPrice = totalPrice,
             };
+            bool saveFailed;
+            int attempts = 0;
+            do
+            {
+                try
+                {
+                    if (attempts == 0)
+                    {
+                        context.Bookings.Add(booking);
+                    }
+                    else
+                    { 
+                        booking.BookingReference = GetBookingReference();
+                        context.Entry(booking).State = EntityState.Added;
+                    }
+                        await context.SaveChangesAsync();
+                    saveFailed = false;
+                }
+                catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+                {
+                    attempts++;
+                    if (attempts >= 3) throw; // Rethrow if maximum attempts reached
 
-            context.Bookings.Add(booking);
-            await context.SaveChangesAsync();
+                    saveFailed = true;
+                }
+            } while (saveFailed);
+        
 
             foreach (var room in BookingRequest.Rooms)
             {
@@ -201,6 +225,11 @@ namespace DeveloperChallenge
             int b = RandomNumberGenerator.GetInt32(int.MaxValue);
             int c = RandomNumberGenerator.GetInt32(int.MaxValue);
             return sqids.Encode(a, b, c); // todo check for duplicates in dB
+        }
+        private bool IsUniqueConstraintViolation(DbUpdateException ex)
+        {
+            // Check your specific database provider's error codes/messages here
+            return ex.InnerException?.Message.Contains("BookingReference") ?? false;
         }
     }
 }

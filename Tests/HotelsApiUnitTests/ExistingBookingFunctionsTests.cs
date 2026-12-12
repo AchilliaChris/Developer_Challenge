@@ -63,7 +63,7 @@ public class ExistingBookingFunctionsTests
     [Fact]
     public async Task GetExistingBooking_WhenBookingExists_ReturnsOkWithBooking()
     {
-        var bookingReference = "ABC123";
+        var bookingReference = "ABCDEFGH1234567";
         var expected = new BookingResponseViewModel
         {
             BookingReference = bookingReference,
@@ -103,7 +103,7 @@ public class ExistingBookingFunctionsTests
     [Fact]
     public async Task GetExistingBooking_WhenBookingDoesNotExist_ReturnsNotFound()
     {
-        var bookingReference = "NOTFOUND";
+        var bookingReference = "BOOKINGNOTFOUND";
         var bookingService = new Mock<IBookingService>();
         bookingService
             .Setup(s => s.GetBookingByReference(bookingReference))
@@ -117,7 +117,7 @@ public class ExistingBookingFunctionsTests
         Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
         result.Body.Position = 0;
         var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
-        Assert.Contains("Booking not found for reference: NOTFOUND", body);
+        Assert.Contains("Booking not found for reference: BOOKINGNOTFOUND", body);
     }
 
     [Fact]
@@ -143,7 +143,7 @@ public class ExistingBookingFunctionsTests
     [Fact]
     public async Task GetExistingBooking_WhenRoomBookingsAreNull_ReturnsNotFound()
     {
-        const string bookingReference = "NULL-ROOMS";
+        const string bookingReference = "NULLROOMSTESTING";
         var bookingService = new Mock<IBookingService>();
         bookingService
             .Setup(s => s.GetBookingByReference(bookingReference))

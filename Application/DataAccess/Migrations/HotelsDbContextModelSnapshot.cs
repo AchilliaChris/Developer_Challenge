@@ -224,6 +224,8 @@ namespace DataAccess.Migrations
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.HasIndex("BookingReference").IsUnique();
+
                 b.Navigation("Customer");
             });
 
