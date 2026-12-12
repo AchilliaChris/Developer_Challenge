@@ -24,7 +24,7 @@ public class ExistingBookingsFunction
         if (string.IsNullOrEmpty(BookingReference))
         {
             var response = req.CreateResponse(HttpStatusCode.BadRequest);
-            response.WriteString("Please provide a booking reference in the query string.");
+            await response.WriteStringAsync("Please provide a booking reference in the query string.");
             return response;
         }
 
@@ -39,7 +39,7 @@ public class ExistingBookingsFunction
             var response = req.CreateResponse(httpStatusCode);
             if (httpStatusCode == HttpStatusCode.NotFound)
             {
-                response.WriteString($"Booking not found for reference: {BookingReference}");
+                await response.WriteStringAsync($"Booking not found for reference: {BookingReference}");
             }
             else
             {
@@ -50,7 +50,7 @@ public class ExistingBookingsFunction
         catch (ArgumentException ex)
         {
             var response = req.CreateResponse(HttpStatusCode.BadRequest);
-            response.WriteString(ex.Message);
+            await response.WriteStringAsync(ex.Message);
             return response;
         }
 

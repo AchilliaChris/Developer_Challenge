@@ -30,7 +30,7 @@ public class BookRoom
         {
             var errorMessage = "There was no Booking Request supplied to the booking service.";
             var nullResponse = req.CreateResponse(HttpStatusCode.BadRequest);
-            nullResponse.WriteString(errorMessage);
+            await nullResponse.WriteStringAsync(errorMessage);
             return nullResponse;
         }
         ValidationResult result = await validator.ValidateAsync(bookingRequest);
@@ -38,7 +38,7 @@ public class BookRoom
         {
             var errorMessage = "The Booking Request supplied to the booking service contained errors." + string.Join(" ", result.Errors.Select(e => e.ErrorMessage));
             var badResponse = req.CreateResponse(HttpStatusCode.BadRequest);
-            badResponse.WriteString(errorMessage);
+            await badResponse.WriteStringAsync(errorMessage);
             return badResponse;
         }
         var bookingResponse = await bookingService.CreateBooking(bookingRequest);
@@ -46,7 +46,7 @@ public class BookRoom
         {
             _logger.LogInformation("Booking service returned no results.");
             var notFoundResponse = req.CreateResponse(HttpStatusCode.NotFound);
-            notFoundResponse.WriteString(bookingResponse.message);
+            await notFoundResponse.WriteStringAsync(bookingResponse.message);
             return notFoundResponse;
         }
         var response = req.CreateResponse(HttpStatusCode.OK);  

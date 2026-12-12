@@ -27,4 +27,4 @@ builder.Services.AddDbContext<DataAccess.HotelsDbContext>(options =>
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IRoomBookingService, RoomBookingService>();
 
-builder.Build().Run();
+await builder.Build().RunAsync();

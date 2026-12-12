@@ -64,7 +64,7 @@ namespace DeveloperChallenge
             /* This assumes the EndDate is the last night of occupation and you actually check out the following morning */
             int numberOfDays = (BookingRequest.EndDate - BookingRequest.StartDate).Days + 1;
             Customer customer = GetCustomer(BookingRequest.Customer);
-            var hotel = context.Hotels.FirstOrDefault(h => h.Name == BookingRequest.Hotel.Name);
+            var hotel = await context.Hotels.FirstOrDefaultAsync(h => h.Name == BookingRequest.Hotel.Name);
             if (hotel == null)
             {
                 var errorMessage = $"Hotel not found: {BookingRequest.Hotel.Name}";
@@ -74,7 +74,7 @@ namespace DeveloperChallenge
 
             foreach (var room in BookingRequest.Rooms)
             {
-                var roomEntity = context.Rooms.FirstOrDefault(r => r.Hotel_Id == hotel.HotelId && r.RoomNumber == room.RoomNumber);
+                var roomEntity = await context.Rooms.FirstOrDefaultAsync    (r => r.Hotel_Id == hotel.HotelId && r.RoomNumber == room.RoomNumber);
                 if (roomEntity == null)
                 {
                     var errorMessage = $"Room not found: Hotel '{room.HotelName}', Room Number '{room.RoomNumber}'";
@@ -124,7 +124,7 @@ namespace DeveloperChallenge
 
         private async Task<RoomBookingResponseViewModel> BookRoom(RoomBookingViewModel room, int hotelId, int bookingId, DateTime StartDate, DateTime EndDate)
         {
-            var roomEntity = context.Rooms.FirstOrDefault(r => r.Hotel_Id == hotelId && r.RoomNumber == room.RoomNumber);
+            var roomEntity = await context.Rooms.FirstOrDefaultAsync(r => r.Hotel_Id == hotelId && r.RoomNumber == room.RoomNumber);
 
             if (roomEntity != null)
             {

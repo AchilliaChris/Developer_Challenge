@@ -25,7 +25,7 @@ namespace HotelsApiFunctions
             if(string.IsNullOrEmpty(name))
             {
                 var response = req.CreateResponse(HttpStatusCode.BadRequest);
-                response.WriteString("Please provide a hotel name in the query string.");
+                await response.WriteStringAsync("Please provide a hotel name in the query string.");
                 return response;
             }
 
@@ -40,7 +40,7 @@ namespace HotelsApiFunctions
             catch (ArgumentException ex)
             {
                 var response = req.CreateResponse(HttpStatusCode.BadRequest);
-                response.WriteString(ex.Message);
+                await response.WriteStringAsync(ex.Message);
                 return response;
             }
             

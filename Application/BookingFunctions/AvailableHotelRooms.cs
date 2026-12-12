@@ -28,14 +28,14 @@ public class AvailableHotelRooms
         if(startDate is null || endDate is null || numberOfGuests is null)
         {
             var nullResponse = req.CreateResponse(HttpStatusCode.BadRequest);
-            nullResponse.WriteString("Please provide startDate, endDate, and numberOfGuests in the query string.");
+            await nullResponse.WriteStringAsync("Please provide startDate, endDate, and numberOfGuests in the query string.");
             return nullResponse;
         }
         int GuestNumber; DateTime DateStart; DateTime DateEnd;
         if (!int.TryParse(numberOfGuests, out GuestNumber) || !DateTime.TryParse(startDate, out DateStart) || !DateTime.TryParse(endDate, out DateEnd))
         {
             var invalidResponse = req.CreateResponse(HttpStatusCode.BadRequest);
-            invalidResponse.WriteString("Invalid date or number format.");
+            await invalidResponse.WriteStringAsync("Invalid date or number format.");
             return invalidResponse;
         }
         var availableHotels = await hotelService.GetAvailableHotelRooms(DateStart, DateEnd, GuestNumber);

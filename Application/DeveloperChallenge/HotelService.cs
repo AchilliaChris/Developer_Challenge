@@ -34,9 +34,9 @@ namespace DeveloperChallenge
                 throw new ArgumentException("Hotel name must be at least 3 characters long.", nameof(name));
             }
 
-            if (context.Hotels.Any(h => h.Name.ToLower().Equals(name.ToLower())))
+            if (await context.Hotels.AnyAsync(h => h.Name.ToLower().Equals(name.ToLower())))
             {
-                return context.Hotels.Include(h => h.Rooms).Where(h => h.Name.ToLower().Equals(name.ToLower())).ToList();
+                return await context.Hotels.Include(h => h.Rooms).Where(h => h.Name.ToLower().Equals(name.ToLower())).ToListAsync();
             }
             else
             {
