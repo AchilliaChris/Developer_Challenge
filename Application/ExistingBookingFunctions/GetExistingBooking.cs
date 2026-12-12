@@ -1,4 +1,5 @@
 using DeveloperChallenge;
+using DeveloperChallenge.Validators;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
@@ -31,6 +32,13 @@ public class ExistingBookingsFunction
         try
         {
             var result =  await bookingService.GetBookingByReference(BookingReference);
+
+            if (string.IsNullOrEmpty(BookingReference)
+                || BookingReference.Length < ValidationValues.MinReferenceLength
+                || BookingReference.Length > ValidationValues.MaxReferenceLength)
+            {
+                return req.CreateResponse(HttpStatusCode.BadRequest);
+            }
             HttpStatusCode httpStatusCode;
             if (result.RoomBookings == null || !result.RoomBookings.Any())
                 httpStatusCode = HttpStatusCode.NotFound;
