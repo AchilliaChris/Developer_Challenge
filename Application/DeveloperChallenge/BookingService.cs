@@ -68,7 +68,7 @@ namespace DeveloperChallenge
             if (hotel == null)
             {
                 var errorMessage = $"Hotel not found: {BookingRequest.Hotel.Name}";
-                logger.LogError(errorMessage);
+                logger.LogError("Hotel not found: {0}", BookingRequest.Hotel.Name);
                 return (bookingResponse, errorMessage);
             }
 
@@ -78,13 +78,13 @@ namespace DeveloperChallenge
                 if (roomEntity == null)
                 {
                     var errorMessage = $"Room not found: Hotel '{room.HotelName}', Room Number '{room.RoomNumber}'";
-                    logger.LogError(errorMessage);
+                    logger.LogError("Room not found: Hotel '{0}', Room Number '{1}'", room.HotelName, room.RoomNumber);
                     return (bookingResponse, errorMessage);
                 }
                 if (await roomBookingService.RoomBooked(roomEntity, BookingRequest.StartDate, BookingRequest.EndDate))
                 {
                     var errorMessage = $"Room not available: Hotel '{room.HotelName}', Room Number '{room.RoomNumber}'";
-                    logger.LogError(errorMessage);
+                    logger.LogError("Room not available: Hotel '{0}', Room Number '{1}'", room.HotelName, room.RoomNumber);
                     return (bookingResponse, errorMessage);
                 }
                 else
