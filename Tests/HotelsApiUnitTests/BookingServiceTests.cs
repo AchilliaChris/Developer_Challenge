@@ -25,6 +25,48 @@ namespace HotelsApiUnitTests
             return new BookingService(sqids, context, logger, roomBookingService);
         }
 
+        private sealed class SaveFailureContext : HotelsDbContext
+        {
+            public SaveFailureContext(DbContextOptions<HotelsDbContext> options)
+                : base(options)
+            {
+            }
+
+            public int UniqueConstraintFailuresRemaining { get; set; }
+            public bool ThrowUnrecognizedSaveFailure { get; set; }
+            public int BookingSaveAttemptCount { get; private set; }
+            public List<string> AttemptedBookingReferences { get; } = new();
+
+            public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+            {
+                var addedBooking = ChangeTracker.Entries<Booking>()
+                    .FirstOrDefault(entry => entry.State == EntityState.Added);
+
+                if (addedBooking != null)
+                {
+                    BookingSaveAttemptCount++;
+                    AttemptedBookingReferences.Add(addedBooking.Entity.BookingReference);
+
+                    if (UniqueConstraintFailuresRemaining > 0)
+                    {
+                        UniqueConstraintFailuresRemaining--;
+                        throw new DbUpdateException(
+                            "Booking reference unique constraint failure",
+                            new Exception("Unique constraint violation for BookingReference"));
+                    }
+
+                    if (ThrowUnrecognizedSaveFailure)
+                    {
+                        throw new DbUpdateException(
+                            "Unrelated database failure",
+                            new Exception("An unrelated constraint failed"));
+                    }
+                }
+
+                return base.SaveChangesAsync(cancellationToken);
+            }
+        }
+
         [Fact]
         public async Task CreateBooking_Success_CreatesBookingAndRoomBookings()
         {
@@ -1094,6 +1136,155 @@ namespace HotelsApiUnitTests
             Assert.NotNull(resp.bookingResponse.BookingReference);
             var roomBookingsCount = context.RoomBookings.Count(rb => rb.Room_Id == room.RoomId);
             Assert.Equal(2, roomBookingsCount);
+        }
+
+        [Fact]
+        public async Task CreateBooking_BookingReferenceCollision_RetriesWithNewReference()
+        {
+            var dbName = Guid.NewGuid().ToString();
+            var options = new DbContextOptionsBuilder<HotelsDbContext>()
+                .UseInMemoryDatabase(dbName)
+                .Options;
+            using var context = new SaveFailureContext(options)
+            {
+                UniqueConstraintFailuresRemaining = 1
+            };
+
+            var hotel = new Hotel { Name = "RetryHotel", Address = "", Phone = "" };
+            context.Hotels.Add(hotel);
+            context.SaveChanges();
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 77, PricePerNight = 40.0, Capacity = 2 };
+            context.Rooms.Add(room);
+            context.SaveChanges();
+
+            var service = CreateService(context);
+            var request = new BookingRequestViewModel
+            {
+                Customer = new CustomerViewModel { FirstName = "Retry", LastName = "Guest", Email = "retry@test.com", Phone = "1" },
+                Hotel = new HotelBookingViewModel { Name = hotel.Name },
+                Rooms = new List<RoomBookingViewModel>
+                {
+                    new RoomBookingViewModel
+                    {
+                        HotelName = hotel.Name,
+                        RoomNumber = 77,
+                        PricePerNight = 40.0,
+                        Capacity = 2,
+                        Guests = new List<CustomerViewModel>
+                        {
+                            new CustomerViewModel { FirstName = "Retry", LastName = "Guest", Email = "retry@test.com", Phone = "1" }
+                        }
+                    }
+                },
+                StartDate = DateTime.Today.AddDays(1),
+                EndDate = DateTime.Today.AddDays(2)
+            };
+
+            var response = await service.CreateBooking(request);
+
+            Assert.Equal("Booking Complete", response.message);
+            Assert.Equal(2, context.BookingSaveAttemptCount);
+            Assert.Equal(2, context.AttemptedBookingReferences.Count);
+            Assert.NotEqual(context.AttemptedBookingReferences[0], context.AttemptedBookingReferences[1]);
+
+            var savedBooking = Assert.Single(context.Bookings);
+            Assert.Equal(context.AttemptedBookingReferences[1], savedBooking.BookingReference);
+            Assert.NotNull(response.bookingResponse.BookingReference);
+        }
+
+        [Fact]
+        public async Task CreateBooking_BookingReferenceCollision_ReThrowsAfterThreeAttempts()
+        {
+            var dbName = Guid.NewGuid().ToString();
+            var options = new DbContextOptionsBuilder<HotelsDbContext>()
+                .UseInMemoryDatabase(dbName)
+                .Options;
+            using var context = new SaveFailureContext(options)
+            {
+                UniqueConstraintFailuresRemaining = 3
+            };
+
+            var hotel = new Hotel { Name = "RetryLimitHotel", Address = "", Phone = "" };
+            context.Hotels.Add(hotel);
+            context.SaveChanges();
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 78, PricePerNight = 45.0, Capacity = 2 };
+            context.Rooms.Add(room);
+            context.SaveChanges();
+
+            var service = CreateService(context);
+            var request = new BookingRequestViewModel
+            {
+                Customer = new CustomerViewModel { FirstName = "Limit", LastName = "Guest", Email = "limit@test.com", Phone = "2" },
+                Hotel = new HotelBookingViewModel { Name = hotel.Name },
+                Rooms = new List<RoomBookingViewModel>
+                {
+                    new RoomBookingViewModel
+                    {
+                        HotelName = hotel.Name,
+                        RoomNumber = 78,
+                        PricePerNight = 45.0,
+                        Capacity = 2,
+                        Guests = new List<CustomerViewModel>
+                        {
+                            new CustomerViewModel { FirstName = "Limit", LastName = "Guest", Email = "limit@test.com", Phone = "2" }
+                        }
+                    }
+                },
+                StartDate = DateTime.Today.AddDays(1),
+                EndDate = DateTime.Today.AddDays(2)
+            };
+
+            await Assert.ThrowsAsync<DbUpdateException>(() => service.CreateBooking(request));
+
+            Assert.Equal(3, context.BookingSaveAttemptCount);
+            Assert.Empty(context.Bookings);
+        }
+
+        [Fact]
+        public async Task CreateBooking_UnrecognizedSaveFailure_ReThrowsImmediately()
+        {
+            var dbName = Guid.NewGuid().ToString();
+            var options = new DbContextOptionsBuilder<HotelsDbContext>()
+                .UseInMemoryDatabase(dbName)
+                .Options;
+            using var context = new SaveFailureContext(options)
+            {
+                ThrowUnrecognizedSaveFailure = true
+            };
+
+            var hotel = new Hotel { Name = "FailureHotel", Address = "", Phone = "" };
+            context.Hotels.Add(hotel);
+            context.SaveChanges();
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 79, PricePerNight = 35.0, Capacity = 2 };
+            context.Rooms.Add(room);
+            context.SaveChanges();
+
+            var service = CreateService(context);
+            var request = new BookingRequestViewModel
+            {
+                Customer = new CustomerViewModel { FirstName = "Other", LastName = "Failure", Email = "other@test.com", Phone = "3" },
+                Hotel = new HotelBookingViewModel { Name = hotel.Name },
+                Rooms = new List<RoomBookingViewModel>
+                {
+                    new RoomBookingViewModel
+                    {
+                        HotelName = hotel.Name,
+                        RoomNumber = 79,
+                        PricePerNight = 35.0,
+                        Capacity = 2,
+                        Guests = new List<CustomerViewModel>
+                        {
+                            new CustomerViewModel { FirstName = "Other", LastName = "Failure", Email = "other@test.com", Phone = "3" }
+                        }
+                    }
+                },
+                StartDate = DateTime.Today.AddDays(1),
+                EndDate = DateTime.Today.AddDays(2)
+            };
+
+            await Assert.ThrowsAsync<DbUpdateException>(() => service.CreateBooking(request));
+
+            Assert.Equal(1, context.BookingSaveAttemptCount);
         }
     }
 }
