@@ -37,7 +37,7 @@ namespace DeveloperChallenge
                 .FirstOrDefaultAsync(b => b.BookingReference == bookingReference);
             if (booking == null)
             {
-                logger.LogError($"Booking not found: {bookingReference}");
+                logger.LogError($"Booking not found: {bookingReference}", bookingReference);
                 return new BookingResponseViewModel();
             }
             var bookingResponse = new BookingResponseViewModel

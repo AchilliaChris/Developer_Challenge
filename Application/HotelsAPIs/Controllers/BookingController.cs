@@ -23,11 +23,11 @@ namespace HotelsAPIs.Controllers
         }
         [Route("getavailable")]
         [HttpGet(Name = "GetAvailableHotelRooms")]
-        public async Task<IEnumerable<HotelViewModel>> GetAvailableHotelRooms(DateTime startDate, DateTime endDate, int numberOfGuests)
+        public async Task<IActionResult> GetAvailableHotelRooms(DateTime startDate, DateTime endDate, int numberOfGuests)
         {
             var availableHotels = await hotelService.GetAvailableHotelRooms(startDate, endDate, numberOfGuests);
-            return availableHotels.Select(hotel => Mapper.MapHotelToHotelViewModel(hotel))
-                .ToArray();
+            return Ok(availableHotels.Select(hotel => Mapper.MapHotelToHotelViewModel(hotel))
+                .ToArray());
         }
 
         [Route("bookroom")]

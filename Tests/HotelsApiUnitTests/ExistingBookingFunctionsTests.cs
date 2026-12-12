@@ -140,6 +140,42 @@ public class ExistingBookingFunctionsTests
         Assert.Contains("booking reference is invalid", body);
     }
 
+    [Fact]
+    public async Task GetExistingBooking_WhenRoomBookingsAreNull_ReturnsNotFound()
+    {
+        const string bookingReference = "NULL-ROOMS";
+        var bookingService = new Mock<IBookingService>();
+        bookingService
+            .Setup(s => s.GetBookingByReference(bookingReference))
+            .ReturnsAsync(new BookingResponseViewModel { RoomBookings = null! });
+        var function = CreateFunction(bookingService);
+
+        var result = await function.GetExistingBooking(CreateRequest(bookingReference));
+
+        Assert.Equal(HttpStatusCode.NotFound, result.StatusCode);
+        result.Body.Position = 0;
+        Assert.Equal(
+            $"Booking not found for reference: {bookingReference}",
+            await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync());
+        bookingService.Verify(s => s.GetBookingByReference(bookingReference), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetExistingBooking_WhenServiceThrowsUnexpectedException_PropagatesException()
+    {
+        const string bookingReference = "SERVICE-ERROR";
+        var bookingService = new Mock<IBookingService>();
+        bookingService
+            .Setup(s => s.GetBookingByReference(bookingReference))
+            .ThrowsAsync(new InvalidOperationException("lookup failed"));
+        var function = CreateFunction(bookingService);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => function.GetExistingBooking(CreateRequest(bookingReference)));
+
+        bookingService.Verify(s => s.GetBookingByReference(bookingReference), Times.Once);
+    }
+
     private sealed class TestHttpRequestData : HttpRequestData
     {
         private readonly HttpResponseData _response;

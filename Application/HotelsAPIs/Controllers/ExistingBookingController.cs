@@ -1,6 +1,9 @@
 ﻿using DeveloperChallenge;
+using DeveloperChallenge.Validators;
 using DeveloperChallenge.ViewModels;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 
 namespace HotelsAPIs.Controllers
 {
@@ -20,10 +23,26 @@ namespace HotelsAPIs.Controllers
 
         [Route("findbooking")]
         [HttpGet(Name = "GetBooking")]
-        public async Task<BookingResponseViewModel> GetBooking(string BookingReference)
+        public async Task<IActionResult> GetBooking(string BookingReference)
         {
+            if (string.IsNullOrEmpty(BookingReference)
+                || BookingReference.Length < ValidationValues.MinReferenceLength
+                || BookingReference.Length > ValidationValues.MaxReferenceLength)
+            {
+                return BadRequest();
+            }
             //  booking retrieval logic here
-            return await bookingService.GetBookingByReference(BookingReference);
+            var bookingResponse = await bookingService.GetBookingByReference(BookingReference);
+
+            if (bookingResponse.RoomBookings == null || !bookingResponse.RoomBookings.Any())
+            { 
+                return NotFound($"Booking not found for reference: {BookingReference}");
+            }
+            else
+            {
+                return Ok (bookingResponse);
+            }
+            
         }
     }
 }

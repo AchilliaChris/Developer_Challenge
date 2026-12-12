@@ -134,6 +134,29 @@ public class BookingFunctionsTests
     }
 
     [Fact]
+    public async Task GetAvailableHotelRooms_WhenQueryIsValid_PassesParsedValuesToService()
+    {
+        var startDate = DateTime.Today.AddDays(10);
+        var endDate = startDate.AddDays(2);
+        var hotelService = new Mock<IHotelService>();
+        hotelService
+            .Setup(s => s.GetAvailableHotelRooms(startDate, endDate, 3))
+            .ReturnsAsync(new List<Hotel>());
+        var function = CreateAvailableHotelRoomsFunction(hotelService);
+        var request = CreateAvailableRoomsRequest(
+            startDate.ToString("yyyy-MM-dd"),
+            endDate.ToString("yyyy-MM-dd"),
+            "3");
+
+        var result = await function.GetAvailableHotelRooms(request);
+
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        result.Body.Position = 0;
+        Assert.Equal("[]", await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync());
+        hotelService.Verify(s => s.GetAvailableHotelRooms(startDate, endDate, 3), Times.Once);
+    }
+
+    [Fact]
     public async Task GetAvailableHotelRooms_WhenRequiredQueryValuesAreMissing_ReturnsBadRequest()
     {
         var hotelService = new Mock<IHotelService>();
@@ -243,6 +266,21 @@ public class BookingFunctionsTests
         result.Body.Position = 0;
         var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
         Assert.Equal("No rooms were booked", body);
+        bookingService.Verify(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Booking_WhenServiceThrowsUnexpectedException_PropagatesException()
+    {
+        var bookingService = new Mock<IBookingService>();
+        bookingService
+            .Setup(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()))
+            .ThrowsAsync(new InvalidOperationException("booking failed"));
+        var function = CreateBookingFunction(bookingService);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => function.Booking(CreateBookingRequest(CreateValidBookingRequest())));
+
         bookingService.Verify(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()), Times.Once);
     }
 

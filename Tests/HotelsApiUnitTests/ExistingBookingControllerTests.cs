@@ -1,6 +1,7 @@
 ﻿using DeveloperChallenge;
 using DeveloperChallenge.ViewModels;
 using HotelsAPIs.Controllers;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -16,11 +17,21 @@ namespace HotelsApiUnitTests
             return new ExistingBookingController(logger, bs.Object);
         }
 
+        private static BookingResponseViewModel WithRoomBooking(BookingResponseViewModel booking)
+        {
+            if (booking.RoomBookings.Count == 0)
+            {
+                booking.RoomBookings.Add(new RoomBookingResponseViewModel());
+            }
+
+            return booking;
+        }
+
         [Fact]
         public async Task GetBooking_ServiceReturnsBooking_ReturnsSameBooking()
         {
             // Arrange
-            var bookingReference = "ABC123";
+            var bookingReference = "ABC123-REF1";
             var expected = new BookingResponseViewModel
             {
                 BookingReference = bookingReference,
@@ -31,29 +42,55 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(expected.BookingReference, result.BookingReference);
-            Assert.Equal(expected.CustomerName, result.CustomerName);
-            Assert.Equal(expected.TotalPrice, result.TotalPrice);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(expected.BookingReference, ((BookingResponseViewModel)okResult.Value).BookingReference);
+            Assert.Equal(expected.CustomerName, ((BookingResponseViewModel)okResult.Value).CustomerName);
+            Assert.Equal(expected.TotalPrice, ((BookingResponseViewModel)okResult.Value).TotalPrice);
+        }
+
+        [Theory]
+        [InlineData(11)]
+        [InlineData(28)]
+        public async Task GetBooking_AcceptsMinimumAndMaximumReferenceLengths(int referenceLength)
+        {
+            var bookingReference = new string('R', referenceLength);
+            var expected = new BookingResponseViewModel
+            {
+                BookingReference = bookingReference,
+                RoomBookings = new List<RoomBookingResponseViewModel> { new() }
+            };
+            var bookingServiceMock = new Mock<IBookingService>();
+            bookingServiceMock
+                .Setup(service => service.GetBookingByReference(bookingReference))
+                .ReturnsAsync(expected);
+            var controller = CreateController(bookingServiceMock);
+
+            var result = await controller.GetBooking(bookingReference);
+
+            var okResult = Assert.IsType<OkObjectResult>(result);
+            Assert.Same(expected, okResult.Value);
+            bookingServiceMock.Verify(service => service.GetBookingByReference(bookingReference), Times.Once);
         }
 
         [Fact]
-        public async Task GetBooking_ServiceReturnsNull_ReturnsNull()
+        public async Task GetBooking_ServiceReturnsNoRooms_ReturnsNotFound()
         {
             // Arrange
-            var bookingReference = "NONEXISTENT";
+            var bookingReference = "NONEXISTENT-REF";
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync((BookingResponseViewModel)null!);
+                .ReturnsAsync(new BookingResponseViewModel { BookingReference = bookingReference });
 
             var controller = CreateController(bookingServiceMock);
 
@@ -61,14 +98,14 @@ namespace HotelsApiUnitTests
             var result = await controller.GetBooking(bookingReference);
 
             // Assert
-            Assert.Null(result);
+            Assert.IsType<NotFoundObjectResult>(result);
         }
 
         [Fact]
         public async Task GetBooking_PassesBookingReferenceToService_VerifyCalledWithExactValue()
         {
             // Arrange
-            var bookingReference = "REF-VERIFY";
+            var bookingReference = "REF-VERIFY-1";
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(It.IsAny<string>()))
@@ -84,52 +121,42 @@ namespace HotelsApiUnitTests
         }
 
         [Fact]
-        public async Task GetBooking_WithEmptyReference_CallsServiceWithEmptyStringAndReturnsResult()
+        public async Task GetBooking_WithEmptyReference_ReturnsBadRequestWithoutCallingService()
         {
             // Arrange
             var bookingReference = string.Empty;
-            var expected = new BookingResponseViewModel { BookingReference = bookingReference };
             var bookingServiceMock = new Mock<IBookingService>();
-            bookingServiceMock
-                .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
-
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(bookingReference, result.BookingReference);
-            bookingServiceMock.Verify(s => s.GetBookingByReference(bookingReference), Times.Once);
+            Assert.IsType<BadRequestResult>(result);
+            bookingServiceMock.Verify(s => s.GetBookingByReference(It.IsAny<string>()), Times.Never);
         }
 
         [Fact]
-        public async Task GetBooking_WithNullReference_CallsServiceWithNullAndReturnsResult()
+        public async Task GetBooking_WithNullReference_ReturnsBadRequestWithoutCallingService()
         {
             // Arrange
             string? bookingReference = null;
             var bookingServiceMock = new Mock<IBookingService>();
-            bookingServiceMock
-                .Setup(s => s.GetBookingByReference((string?)null!))
-                .ReturnsAsync((BookingResponseViewModel)null!);
-
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference!);
 
             // Assert
-            Assert.Null(result);
-            bookingServiceMock.Verify(s => s.GetBookingByReference((string?)null!), Times.Once);
+            Assert.IsType<BadRequestResult>(result);
+            bookingServiceMock.Verify(s => s.GetBookingByReference(It.IsAny<string>()), Times.Never);
         }
 
         [Fact]
         public async Task GetBooking_WhenServiceThrows_ExceptionPropagates()
         {
             // Arrange
-            var bookingReference = "THROW";
+            var bookingReference = "THROW-REF-01";
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(It.IsAny<string>()))
@@ -142,23 +169,19 @@ namespace HotelsApiUnitTests
         }
 
         [Fact]
-        public async Task GetBooking_WithWhitespaceReference_CallsServiceWithWhitespaceAndReturnsResult()
+        public async Task GetBooking_WithWhitespaceReference_ReturnsBadRequestWithoutCallingService()
         {
             // Arrange
             var bookingReference = "   ";
             var bookingServiceMock = new Mock<IBookingService>();
-            bookingServiceMock
-                .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync((BookingResponseViewModel)null!);
-
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
 
             // Assert
-            Assert.Null(result);
-            bookingServiceMock.Verify(s => s.GetBookingByReference(bookingReference), Times.Once);
+            Assert.IsType<BadRequestResult>(result);
+            bookingServiceMock.Verify(s => s.GetBookingByReference(It.IsAny<string>()), Times.Never);
         }
 
         [Fact]
@@ -175,43 +198,35 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(bookingReference, result.BookingReference);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(bookingReference, ((BookingResponseViewModel)okResult.Value).BookingReference);
             bookingServiceMock.Verify(s => s.GetBookingByReference(bookingReference), Times.Once);
         }
 
         [Fact]
-        public async Task GetBooking_WithVeryLongReference_CallsServiceAndReturnsResult()
+        public async Task GetBooking_WithVeryLongReference_ReturnsBadRequestWithoutCallingService()
         {
             // Arrange
             var bookingReference = new string('A', 500);
-            var expected = new BookingResponseViewModel
-            {
-                BookingReference = bookingReference,
-                CustomerName = "Customer",
-                TotalPrice = 100.0
-            };
             var bookingServiceMock = new Mock<IBookingService>();
-            bookingServiceMock
-                .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
-
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(bookingReference, result.BookingReference);
+            Assert.IsType<BadRequestResult>(result);
+            bookingServiceMock.Verify(s => s.GetBookingByReference(It.IsAny<string>()), Times.Never);
         }
 
         [Fact]
@@ -222,7 +237,7 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(It.IsAny<string>()))
-                .ReturnsAsync((BookingResponseViewModel)null!);
+                .ReturnsAsync(new BookingResponseViewModel());
 
             var controller = CreateController(bookingServiceMock);
 
@@ -288,10 +303,10 @@ namespace HotelsApiUnitTests
         public async Task GetBooking_WhenServiceReturnsCompleteBooking_ReturnsAllProperties()
         {
             // Arrange
-            var bookingReference = "COMPLETE";
+            var bookingReference = "COMPLETE-REF";
             var expected = new BookingResponseViewModel
             {
-                BookingReference = "COMPLETE",
+                BookingReference = "COMPLETE-REF",
                 CustomerName = "Jane Smith",
                 TotalPrice = 999.99,
                 RoomBookings = new List<RoomBookingResponseViewModel>
@@ -316,22 +331,24 @@ namespace HotelsApiUnitTests
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(expected.BookingReference, result.BookingReference);
-            Assert.Equal(expected.CustomerName, result.CustomerName);
-            Assert.Equal(expected.TotalPrice, result.TotalPrice);
-            Assert.NotNull(result.RoomBookings);
-            Assert.Single(result.RoomBookings);
-            Assert.Equal("Grand Hotel", result.RoomBookings.First().HotelName);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(expected.BookingReference, ((BookingResponseViewModel)okResult.Value).BookingReference);
+            Assert.Equal(expected.CustomerName, ((BookingResponseViewModel)okResult.Value).CustomerName);
+            Assert.Equal(expected.TotalPrice, ((BookingResponseViewModel)okResult.Value).TotalPrice);
+            Assert.NotNull(((BookingResponseViewModel)okResult.Value).RoomBookings);
+            Assert.Single(((BookingResponseViewModel)okResult.Value).RoomBookings);
+            Assert.Equal("Grand Hotel", ((BookingResponseViewModel)okResult.Value).RoomBookings.First().HotelName);
         }
 
         [Fact]
-        public async Task GetBooking_WhenServiceReturnsBookingWithNullRoomBookings_ReturnsBooking()
+        public async Task GetBooking_WhenServiceReturnsBookingWithNullRoomBookings_ReturnsNotFound()
         {
             // Arrange
-            var bookingReference = "NO-ROOMS";
+            var bookingReference = "NO-ROOMS-REF";
             var expected = new BookingResponseViewModel
             {
                 BookingReference = bookingReference,
@@ -351,15 +368,14 @@ namespace HotelsApiUnitTests
             var result = await controller.GetBooking(bookingReference);
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Null(result.RoomBookings);
+            Assert.IsType<NotFoundObjectResult>(result);
         }
 
         [Fact]
         public async Task GetBooking_WhenServiceReturnsMultipleRoomBookings_ReturnsAllRooms()
         {
             // Arrange
-            var bookingReference = "MULTI-ROOM";
+            var bookingReference = "MULTI-ROOM-REF";
             var expected = new BookingResponseViewModel
             {
                 BookingReference = bookingReference,
@@ -382,20 +398,23 @@ namespace HotelsApiUnitTests
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(3, result.RoomBookings.Count);
-            Assert.Contains(result.RoomBookings, r => r.RoomNumber == "101");
-            Assert.Contains(result.RoomBookings, r => r.RoomNumber == "102");
-            Assert.Contains(result.RoomBookings, r => r.HotelName == "Hotel B");
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            var bookingResponse = (BookingResponseViewModel)okResult.Value;
+            Assert.Equal(3, bookingResponse.RoomBookings.Count);
+            Assert.Contains(bookingResponse.RoomBookings, r => r.RoomNumber == "101");
+            Assert.Contains(bookingResponse.RoomBookings, r => r.RoomNumber == "102");
+            Assert.Contains(bookingResponse.RoomBookings, r => r.HotelName == "Hotel B");
         }
 
         [Fact]
         public async Task GetBooking_WhenReferenceWithUnicodeCharacters_CallsServiceAndReturnsResult()
         {
             // Arrange
-            var bookingReference = "REF-★-2024";
+            var bookingReference = "REF-★-2024X";
             var expected = new BookingResponseViewModel
             {
                 BookingReference = bookingReference,
@@ -406,16 +425,18 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(bookingReference, result.BookingReference);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(bookingReference, ((BookingResponseViewModel)okResult.Value).BookingReference);
         }
 
         [Fact]
@@ -433,16 +454,18 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(0.0, result.TotalPrice);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(0.0, ((BookingResponseViewModel)okResult.Value).TotalPrice);
         }
 
         [Fact]
@@ -460,16 +483,18 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(-100.0, result.TotalPrice);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(-100.0, ((BookingResponseViewModel)okResult.Value).TotalPrice);
         }
 
         [Fact]
@@ -487,23 +512,25 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Equal(999999.99, result.TotalPrice);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Equal(999999.99, ((BookingResponseViewModel)okResult.Value).TotalPrice);
         }
 
         [Fact]
         public async Task GetBooking_WhenServiceReturnsNullCustomerName_StillReturnsBooking()
         {
             // Arrange
-            var bookingReference = "NULL-NAME";
+            var bookingReference = "NULL-NAME-REF";
             var expected = new BookingResponseViewModel
             {
                 BookingReference = bookingReference,
@@ -514,17 +541,19 @@ namespace HotelsApiUnitTests
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.GetBookingByReference(bookingReference))
-                .ReturnsAsync(expected);
+                .ReturnsAsync(WithRoomBooking(expected));
 
             var controller = CreateController(bookingServiceMock);
 
             // Act
             var result = await controller.GetBooking(bookingReference);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            Assert.NotNull(result);
-            Assert.Null(result.CustomerName);
-            Assert.Equal(150.0, result.TotalPrice);
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            Assert.Null(((BookingResponseViewModel)okResult.Value).CustomerName);
+            Assert.Equal(150.0, ((BookingResponseViewModel)okResult.Value).TotalPrice);
         }
 
         [Fact]

@@ -32,6 +32,21 @@ public class HotelsApiFunctionsIntegrationTests
     }
 
     [Fact]
+    public async Task GetHotelByName_WhenNameUsesDifferentCasing_ReturnsHotelFromDatabase()
+    {
+        using var context = FunctionTestSupport.CreateDbContext();
+        FunctionTestSupport.SeedHotel(context);
+        var function = new HotelsApi(FunctionTestSupport.CreateHotelService(context), NullLoggerFactory.Instance);
+        var request = FunctionTestSupport.CreateRequest("GET", new Dictionary<string, string> { ["name"] = "gRaNd hOtEl" });
+
+        var response = await function.GetHotelByName(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var hotels = Assert.IsType<HotelViewModel[]>(await FunctionTestSupport.ReadJsonAsync<HotelViewModel[]>(response));
+        Assert.Equal("Grand Hotel", Assert.Single(hotels).Name);
+    }
+
+    [Fact]
     public async Task GetHotelByName_WhenNameIsMissing_ReturnsBadRequest()
     {
         using var context = FunctionTestSupport.CreateDbContext();
@@ -121,6 +136,42 @@ public class ExistingBookingFunctionsIntegrationTests
         Assert.Equal("BOOKING-123", result.BookingReference);
         Assert.Equal("Jane Doe", result.CustomerName);
         Assert.Equal("Grand Hotel", Assert.Single(result.RoomBookings!).HotelName);
+    }
+
+    [Fact]
+    public async Task GetExistingBooking_WhenBookingHasNoRoomBookings_ReturnsNotFound()
+    {
+        using var context = FunctionTestSupport.CreateDbContext();
+        var booking = new Booking
+        {
+            Customer = new Customer
+            {
+                FirstName = "Jane",
+                LastName = "Doe",
+                Email = "jane@example.com",
+                Phone = "+1 (555) 123-4567",
+                Address = "456 Oak St"
+            },
+            BookingReference = "BOOKING-WITHOUT-ROOMS",
+            TotalPrice = 0,
+            RoomBookings = new List<RoomBooking>()
+        };
+        context.Bookings.Add(booking);
+        await context.SaveChangesAsync();
+        var function = new ExistingBookingsFunction(
+            NullLogger<ExistingBookingsFunction>.Instance,
+            FunctionTestSupport.CreateBookingService(context));
+        var request = FunctionTestSupport.CreateRequest(
+            "GET",
+            new Dictionary<string, string> { ["BookingReference"] = booking.BookingReference });
+
+        var response = await function.GetExistingBooking(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            "Booking not found for reference: BOOKING-WITHOUT-ROOMS",
+            await FunctionTestSupport.ReadBodyAsync(response));
+        Assert.Empty(booking.RoomBookings);
     }
 
     [Fact]
@@ -266,6 +317,52 @@ public class BookingFunctionsIntegrationTests
         Assert.Equal("Alice Smith", result.CustomerName);
         Assert.Single(result.RoomBookings!);
         Assert.Equal(300, result.TotalPrice);
+        Assert.Single(context.Bookings);
+        Assert.Single(context.RoomBookings);
+    }
+
+    [Fact]
+    public async Task Booking_WhenRoomIsAlreadyBooked_ReturnsNotFoundWithoutCreatingBooking()
+    {
+        using var context = FunctionTestSupport.CreateDbContext();
+        var hotel = FunctionTestSupport.SeedHotel(context);
+        var startDate = DateTime.Today.AddDays(2);
+        var existingBooking = new Booking
+        {
+            Customer = new Customer
+            {
+                FirstName = "Jane",
+                LastName = "Doe",
+                Email = "jane@example.com",
+                Phone = "+1 (555) 123-4567",
+                Address = "456 Oak St"
+            },
+            BookingReference = "EXISTING-BOOKING",
+            TotalPrice = 300,
+            RoomBookings = new List<RoomBooking>()
+        };
+        existingBooking.RoomBookings.Add(new RoomBooking
+        {
+            Booking = existingBooking,
+            Room = hotel.Rooms[0],
+            StartDate = startDate,
+            EndDate = startDate.AddDays(1),
+            GuestBookings = new List<GuestBooking>()
+        });
+        context.Bookings.Add(existingBooking);
+        await context.SaveChangesAsync();
+        var function = new BookRoom(
+            NullLogger<BookRoom>.Instance,
+            FunctionTestSupport.CreateBookingService(context),
+            new BookingRequestViewModelValidator());
+        var requestBody = JsonSerializer.Serialize(CreateValidBookingRequest(startDate));
+
+        var response = await function.Booking(FunctionTestSupport.CreateRequest("POST", body: requestBody));
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(
+            "Room not available: Hotel 'Grand Hotel', Room Number '101'",
+            await FunctionTestSupport.ReadBodyAsync(response));
         Assert.Single(context.Bookings);
         Assert.Single(context.RoomBookings);
     }

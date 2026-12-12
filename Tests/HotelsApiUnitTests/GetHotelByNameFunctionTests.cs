@@ -167,5 +167,37 @@ namespace HotelsApiUnitTests
             var body = await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync();
             Assert.Contains("hotel lookup failed", body);
         }
+
+        [Fact]
+        public async Task GetHotelByName_WhenServiceReturnsNoMatches_ReturnsEmptyArray()
+        {
+            var hotelService = new Mock<IHotelService>();
+            hotelService
+                .Setup(s => s.GetHotelByName("Missing Hotel"))
+                .ReturnsAsync(new List<Hotel>());
+            var function = CreateFunction(hotelService);
+
+            var result = await function.GetHotelByName(CreateRequest("Missing Hotel"));
+
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            result.Body.Position = 0;
+            Assert.Equal("[]", await new StreamReader(result.Body, Encoding.UTF8).ReadToEndAsync());
+            hotelService.Verify(s => s.GetHotelByName("Missing Hotel"), Times.Once);
+        }
+
+        [Fact]
+        public async Task GetHotelByName_WhenServiceThrowsUnexpectedException_PropagatesException()
+        {
+            var hotelService = new Mock<IHotelService>();
+            hotelService
+                .Setup(s => s.GetHotelByName("Grand"))
+                .ThrowsAsync(new InvalidOperationException("lookup failed"));
+            var function = CreateFunction(hotelService);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => function.GetHotelByName(CreateRequest("Grand")));
+
+            hotelService.Verify(s => s.GetHotelByName("Grand"), Times.Once);
+        }
     }
 }

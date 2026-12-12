@@ -1,5 +1,7 @@
 ﻿using DeveloperChallenge.ViewModels;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Hosting;
 using System.Net;
 
 namespace HotelsApiIntegrationTests
@@ -40,6 +42,18 @@ namespace HotelsApiIntegrationTests
         {
             var client = _factory.CreateClient();
             var response = await client.GetAsync("/hotels/getbyname?name=ab");
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task ProductionHost_ServesControllerWithoutDevelopmentSeeding()
+        {
+            using var factory = _factory.WithWebHostBuilder(builder =>
+                builder.UseEnvironment(Environments.Production));
+            using var client = factory.CreateClient();
+
+            var response = await client.GetAsync("/hotels/getbyname?name=ab");
+
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
     }

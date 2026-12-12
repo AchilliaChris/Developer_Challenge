@@ -44,9 +44,12 @@ namespace HotelsApiUnitTests
 
             // Act
             var result = await controller.GetAvailableHotelRooms(start, end, 2);
+            var okResult = result as OkObjectResult;
 
             // Assert
-            var array = result.ToArray();
+            Assert.NotNull(okResult);
+            Assert.NotNull(okResult.Value);
+            var array = ((IEnumerable<HotelViewModel>)okResult.Value).ToArray();
             Assert.Equal(2, array.Length);
             Assert.Contains(array, h => h.Name == "H1");
             Assert.Contains(array, h => h.Name == "H2");
@@ -97,6 +100,30 @@ namespace HotelsApiUnitTests
             // Assert
             var notFound = Assert.IsType<NotFoundObjectResult>(actionResult);
             Assert.Equal("Room not available", notFound.Value);
+        }
+
+        [Fact]
+        public async Task BookRoom_ServiceReturnsNullBookingResponse_ReturnsNotFound()
+        {
+            var bookingRequest = new BookingRequestViewModel
+            {
+                Customer = new CustomerViewModel(),
+                Hotel = new HotelBookingViewModel(),
+                Rooms = new List<RoomBookingViewModel>(),
+                StartDate = DateTime.Today.AddDays(1),
+                EndDate = DateTime.Today.AddDays(1)
+            };
+            var bookingServiceMock = new Mock<IBookingService>();
+            bookingServiceMock
+                .Setup(service => service.CreateBooking(It.IsAny<BookingRequestViewModel>()))
+                .ReturnsAsync(((BookingResponseViewModel)null!, "Booking response was missing"));
+
+            var controller = CreateController(new Mock<IHotelService>(), bookingServiceMock);
+
+            var result = await controller.BookRoom(bookingRequest);
+
+            var notFound = Assert.IsType<NotFoundObjectResult>(result);
+            Assert.Equal("Booking response was missing", notFound.Value);
         }
 
         [Fact]
