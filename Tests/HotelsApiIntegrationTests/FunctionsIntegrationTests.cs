@@ -390,8 +390,11 @@ public class BookingFunctionsIntegrationTests
             NullLogger<BookRoom>.Instance,
             FunctionTestSupport.CreateBookingService(context),
             new BookingRequestViewModelValidator());
+        var invalidRequest = CreateValidBookingRequest(DateTime.Today.AddDays(2));
+        invalidRequest.Customer.Phone = string.Empty;
+        var requestBody = JsonSerializer.Serialize(invalidRequest);
 
-        var response = await function.Booking(FunctionTestSupport.CreateRequest("POST", body: "{}"));
+        var response = await function.Booking(FunctionTestSupport.CreateRequest("POST", body: requestBody));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("The Booking Request supplied to the booking service contained errors.", await FunctionTestSupport.ReadBodyAsync(response));

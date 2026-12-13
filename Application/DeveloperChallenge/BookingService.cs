@@ -37,7 +37,7 @@ namespace DeveloperChallenge
                 .FirstOrDefaultAsync(b => b.BookingReference == bookingReference);
             if (booking == null)
             {
-                logger.LogError("Booking not found: {0}", bookingReference);
+                logger.LogError("Booking not found: {BookingReference}", bookingReference);
                 return new BookingResponseViewModel();
             }
             var bookingResponse = new BookingResponseViewModel
@@ -68,7 +68,7 @@ namespace DeveloperChallenge
             if (hotel == null)
             {
                 var errorMessage = $"Hotel not found: {BookingRequest.Hotel.Name}";
-                logger.LogError("Hotel not found: {0}", BookingRequest.Hotel.Name);
+                logger.LogError("Hotel not found: {HotelName}", BookingRequest.Hotel.Name);
                 return (bookingResponse, errorMessage);
             }
 
@@ -78,13 +78,13 @@ namespace DeveloperChallenge
                 if (roomEntity == null)
                 {
                     var errorMessage = $"Room not found: Hotel '{room.HotelName}', Room Number '{room.RoomNumber}'";
-                    logger.LogError("Room not found: Hotel '{0}', Room Number '{1}'", room.HotelName, room.RoomNumber);
+                    logger.LogError("Room not found: Hotel '{HotelName}', Room Number '{RoomNumber}'", room.HotelName, room.RoomNumber);
                     return (bookingResponse, errorMessage);
                 }
                 if (await roomBookingService.RoomBooked(roomEntity, BookingRequest.StartDate, BookingRequest.EndDate))
                 {
                     var errorMessage = $"Room not available: Hotel '{room.HotelName}', Room Number '{room.RoomNumber}'";
-                    logger.LogError("Room not available: Hotel '{0}', Room Number '{1}'", room.HotelName, room.RoomNumber);
+                    logger.LogError("Room not available: Hotel '{HotelName}', Room Number '{RoomNumber}'", room.HotelName, room.RoomNumber);
                     return (bookingResponse, errorMessage);
                 }
                 else
@@ -146,7 +146,7 @@ namespace DeveloperChallenge
             return (bookingResponse, "Booking Complete");
         }
 
-        private async Task<RoomBookingResponseViewModel> BookRoom(RoomBookingViewModel room, int hotelId, int bookingId, DateTime StartDate, DateTime EndDate)
+        private async Task<RoomBookingResponseViewModel?> BookRoom(RoomBookingViewModel room, int hotelId, int bookingId, DateTime StartDate, DateTime EndDate)
         {
             var roomEntity = await context.Rooms.FirstOrDefaultAsync(r => r.Hotel_Id == hotelId && r.RoomNumber == room.RoomNumber);
 
@@ -187,14 +187,14 @@ namespace DeveloperChallenge
             else
             {
                 var errorMessage = $"Room not found: Hotel '{room.HotelName}', Room Number '{room.RoomNumber}'";
-                logger.LogError(errorMessage);
+                logger.LogError("{ErrorMessage}", errorMessage);
             }
             return null;
         }
         private Customer GetCustomer(CustomerViewModel customerViewModel)
         {
             var customer = context.Customers
-                .FirstOrDefault(c => c.Email == customerViewModel.Email);
+                .FirstOrDefault(c => c.Email == customerViewModel.Email);       
             if (customer == null)
             {
                 customer = new Customer
@@ -226,7 +226,7 @@ namespace DeveloperChallenge
             int c = RandomNumberGenerator.GetInt32(int.MaxValue);
             return sqids.Encode(a, b, c); // todo check for duplicates in dB
         }
-        private bool IsUniqueConstraintViolation(DbUpdateException ex)
+        private static bool IsUniqueConstraintViolation(DbUpdateException ex)
         {
             // Check your specific database provider's error codes/messages here
             return ex.InnerException?.Message.Contains("BookingReference") ?? false;

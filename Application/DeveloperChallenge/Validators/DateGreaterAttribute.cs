@@ -13,17 +13,20 @@ namespace DeveloperChallenge.Validators
         }
 
         // Validate the date comparison
-        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
         {
-            var currentValue = (DateTime)value;
+            if (value is not DateTime currentValue)
+                return new ValidationResult("The value must be a DateTime.");
 
-            var comparisonValue = (DateTime)validationContext.ObjectType.GetProperty(_comparisonProperty)
-                                                                        .GetValue(validationContext.ObjectInstance);
+            var comparisonProperty = validationContext.ObjectType.GetProperty(_comparisonProperty);
+            if (comparisonProperty is null)
+                return new ValidationResult($"The comparison property '{_comparisonProperty}' does not exist.");
+
+            if (comparisonProperty.GetValue(validationContext.ObjectInstance) is not DateTime comparisonValue)
+                return new ValidationResult($"The comparison property '{_comparisonProperty}' must be a DateTime.");
 
             if (currentValue < comparisonValue)
-            {
-                return new ValidationResult(ErrorMessage = "End date must be later than or equal to start date");
-            }
+                return new ValidationResult("End date must be later than or equal to start date");
 
             return ValidationResult.Success;
         }

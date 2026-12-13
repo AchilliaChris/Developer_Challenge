@@ -26,8 +26,8 @@ namespace HotelsApiUnitTests
               var name = "Hilton";
               var hotelEntities = new List<Hotel>
               {
-                  new Hotel { HotelId = 1, Name = "Hilton Downtown", Address = "A", Phone = "P" },
-                  new Hotel { HotelId = 2, Name = "Hilton Uptown", Address = "B", Phone = "Q" }
+                  new Hotel { HotelId = 1, Name = "Hilton Downtown", Address = "A", Phone = "P", Rooms = new List<Room>() },
+                  new Hotel { HotelId = 2, Name = "Hilton Uptown", Address = "B", Phone = "Q", Rooms = new List<Room>() }
               };
 
               var hotelServiceMock = new Mock<IHotelService>();
@@ -42,10 +42,9 @@ namespace HotelsApiUnitTests
               var result = await controller.GetHotelByName(name);
 
             // Assert
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-            ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
-            //IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
-            //if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+            ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
+
               var array = enumerable.ToArray();
               Assert.Equal(2, array.Length);
               Assert.Contains(array, h => h.Name == "Hilton Downtown");
@@ -69,8 +68,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-            ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+            ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
             //IEnumerable<HotelViewModel> enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
             //if (enumerable == null) throw new InvalidOperationException("Expected IEnumerable<HotelViewModel>");
             HotelViewModel[] array = enumerable.ToArray();
@@ -170,8 +169,8 @@ namespace HotelsApiUnitTests
 
             // Assert
 
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-                             ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+                             ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
             var array = enumerable.ToArray();
             Assert.Empty(array);
             
@@ -222,7 +221,7 @@ namespace HotelsApiUnitTests
             var name = "Marriott";
             var hotelEntities = new List<Hotel>
             {
-                new Hotel { HotelId = 1, Name = "Marriott Downtown", Address = "123 Main St", Phone = "+1-555-0100" }
+                new Hotel { HotelId = 1, Name = "Marriott Downtown", Address = "123 Main St", Phone = "+1-555-0100", Rooms = new List<Room>() }
             };
 
             var hotelServiceMock = new Mock<IHotelService>();
@@ -237,8 +236,8 @@ namespace HotelsApiUnitTests
 
             // Assert
 
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-                                 ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+                                 ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
             var array = enumerable.ToArray();
             Assert.Single(array);
             Assert.Equal("Marriott Downtown", array[0].Name);
@@ -256,7 +255,8 @@ namespace HotelsApiUnitTests
                     HotelId = i, 
                     Name = $"Hotel {i}", 
                     Address = $"Address {i}", 
-                    Phone = $"+1-555-0{i:D3}" 
+                    Phone = $"+1-555-0{i:D3}", 
+                    Rooms = new List<Room>() 
                 })
                 .ToList();
 
@@ -271,8 +271,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert           
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-                                                             ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+                                                             ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
             var array = enumerable.ToArray();
             Assert.Equal(50, array.Length);
             Assert.All(array, hotel => Assert.NotNull(hotel.Name));
@@ -286,8 +286,8 @@ namespace HotelsApiUnitTests
             var name = "TestHotel";
             var hotelEntities = new List<Hotel>
             {
-                new Hotel { HotelId = 1, Name = "Test Hotel 1", Address = "A1", Phone = "P1" },
-                new Hotel { HotelId = 2, Name = "Test Hotel 2", Address = "A2", Phone = "P2" }
+                new Hotel { HotelId = 1, Name = "Test Hotel 1", Address = "A1", Phone = "P1", Rooms = new List<Room>() },
+                new Hotel { HotelId = 2, Name = "Test Hotel 2", Address = "A2", Phone = "P2", Rooms = new List<Room>() }
             };
 
             var hotelServiceMock = new Mock<IHotelService>();
@@ -301,8 +301,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-                         ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+                         ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
             var array = enumerable.ToArray();
             Assert.NotNull(array);
             Assert.NotEmpty(array);
@@ -377,7 +377,7 @@ namespace HotelsApiUnitTests
             var name = "IEnumerableTest";
             var hotelEntities = new List<Hotel>
             {
-                new Hotel { HotelId = 1, Name = "Test", Address = "A", Phone = "P" }
+                new Hotel { HotelId = 1, Name = "Test", Address = "A", Phone = "P", Rooms = new List<Room>() }
             };
 
             var hotelServiceMock = new Mock<IHotelService>();
@@ -393,7 +393,7 @@ namespace HotelsApiUnitTests
             // Assert
             var enumerable = ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value as IEnumerable<HotelViewModel>;
             Assert.NotNull(enumerable);
-            Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(enumerable);
+            Assert.IsType<IEnumerable<HotelViewModel>>(enumerable, exactMatch: false);
         }
 
         [Fact]
@@ -441,7 +441,7 @@ namespace HotelsApiUnitTests
             var name = "NullFieldsHotel";
             var hotelEntities = new List<Hotel>
             {
-                new Hotel { HotelId = 1, Name = "Hotel A", Address = null!, Phone = null! }
+                new Hotel { HotelId = 1, Name = "Hotel A", Address = null!, Phone = null!, Rooms = new List<Room>() }
             };
 
             var hotelServiceMock = new Mock<IHotelService>();
@@ -455,8 +455,8 @@ namespace HotelsApiUnitTests
             var result = await controller.GetHotelByName(name);
 
             // Assert
-            var enumerable = Assert.IsAssignableFrom<IEnumerable<HotelViewModel>>(
-                ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value);
+            var enumerable = Assert.IsType<IEnumerable<HotelViewModel>>(
+                ((Microsoft.AspNetCore.Mvc.ObjectResult)result).Value, exactMatch: false);
             var array = enumerable.ToArray();
             Assert.Single(array);
             Assert.NotNull(array[0].Name);

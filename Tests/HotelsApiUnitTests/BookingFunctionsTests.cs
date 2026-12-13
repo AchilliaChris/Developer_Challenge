@@ -31,7 +31,7 @@ public class BookingFunctionsTests
         return new BookRoom(NullLogger<BookRoom>.Instance, bookingService.Object, new BookingRequestViewModelValidator());
     }
 
-    private static HttpRequestData CreateAvailableRoomsRequest(string? startDate = null, string? endDate = null, string? numberOfGuests = null)
+    private static TestHttpRequestData CreateAvailableRoomsRequest(string? startDate = null, string? endDate = null, string? numberOfGuests = null)
     {
         var context = new Mock<FunctionContext>();
         context.SetupGet(c => c.InstanceServices)
@@ -45,7 +45,7 @@ public class BookingFunctionsTests
         return new TestHttpRequestData(context.Object, method: "GET", query: query);
     }
 
-    private static HttpRequestData CreateBookingRequest(BookingRequestViewModel? bookingRequest = null)
+    private static TestHttpRequestData CreateBookingRequest(BookingRequestViewModel? bookingRequest = null)
     {
         var context = new Mock<FunctionContext>();
         context.SetupGet(c => c.InstanceServices)
@@ -58,7 +58,7 @@ public class BookingFunctionsTests
         return new TestHttpRequestData(context.Object, method: "POST", bodyText: body);
     }
 
-    private static IServiceProvider CreateServiceProvider()
+    private static Microsoft.Extensions.DependencyInjection.ServiceProvider CreateServiceProvider()
     {
         return new ServiceCollection()
             .AddOptions<WorkerOptions>()
@@ -117,8 +117,8 @@ public class BookingFunctionsTests
             .Setup(s => s.GetAvailableHotelRooms(DateTime.Today.AddDays(1), DateTime.Today.AddDays(3), 2))
             .ReturnsAsync(new List<Hotel>
             {
-                new() { HotelId = 1, Name = "Grand Hotel", Address = "1 Main St", Phone = "111" },
-                new() { HotelId = 2, Name = "Ocean View", Address = "2 Bay Ave", Phone = "222" }
+                new() { HotelId = 1, Name = "Grand Hotel", Address = "1 Main St", Phone = "111", Rooms = new List<Room>() },
+                new() { HotelId = 2, Name = "Ocean View", Address = "2 Bay Ave", Phone = "222", Rooms = new List<Room>() }
             });
 
         var function = CreateAvailableHotelRoomsFunction(hotelService);

@@ -8,7 +8,7 @@ namespace HotelsApiUnitTests
 {
     public class HotelServiceTests
     {
-        private HotelsDbContext CreateInMemoryContext(string dbName)
+        private static HotelsDbContext CreateInMemoryContext(string dbName)
         {
             var options = new DbContextOptionsBuilder<HotelsDbContext>()
                 .UseInMemoryDatabase(dbName)
@@ -16,7 +16,7 @@ namespace HotelsApiUnitTests
             return new HotelsDbContext(options);
         }
 
-        private HotelService CreateService(HotelsDbContext context)
+        private static HotelService CreateService(HotelsDbContext context)
         {
             ILogger<HotelService> logger = new LoggerFactory().CreateLogger<HotelService>();
             return new HotelService(context, new RoomBookingService(), logger);
@@ -52,7 +52,7 @@ namespace HotelsApiUnitTests
             using var context = CreateInMemoryContext(dbName);
 
             // seed a different hotel
-            context.Hotels.Add(new Hotel { Name = "OtherHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" });
+            context.Hotels.Add(new Hotel { Name = "OtherHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -68,11 +68,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "MyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "MyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, PricePerNight = 10.0, Capacity = 2 };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, PricePerNight = 10.0, Capacity = 2, Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -115,7 +115,7 @@ namespace HotelsApiUnitTests
         public async Task GetAvailableHotelRooms_WhenHotelHasNoRooms_ExcludesHotel()
         {
             using var context = CreateInMemoryContext(Guid.NewGuid().ToString());
-            context.Hotels.Add(new Hotel { Name = "RoomlessHotel", Phone = "123", Address = "Address" });
+            context.Hotels.Add(new Hotel { Name = "RoomlessHotel", Phone = "123", Address = "Address", Rooms = new List<Room>() });
             await context.SaveChangesAsync();
             var service = CreateService(context);
 
@@ -128,8 +128,8 @@ namespace HotelsApiUnitTests
         public async Task GetAvailableHotelRooms_WhenAvailabilityCheckFails_ExcludesRoom()
         {
             using var context = CreateInMemoryContext(Guid.NewGuid().ToString());
-            var hotel = new Hotel { Name = "Hotel", Phone = "123", Address = "Address" };
-            hotel.Rooms.Add(new Room { RoomNumber = 1, Capacity = 2, PricePerNight = 50, RoomBookings = new List<RoomBooking>() });
+            var hotel = new Hotel { Name = "Hotel", Phone = "123", Address = "Address", Rooms = new List<Room>() };
+            hotel.Rooms.Add(new Room { RoomNumber = 1, Capacity = 2, PricePerNight = 50, RoomBookings = new List<RoomBooking>(), Hotel = hotel });
             context.Hotels.Add(hotel);
             await context.SaveChangesAsync();
 
@@ -151,11 +151,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel {Name = "OpenHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel {Name = "OpenHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var r1 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 10, Capacity = 2, PricePerNight = 30.0, RoomBookings = new List<RoomBooking>() };
+            var r1 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 10, Capacity = 2, PricePerNight = 30.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
             context.Rooms.Add(r1);
             context.SaveChanges();
 
@@ -173,11 +173,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>() };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -206,11 +206,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>() };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -239,11 +239,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>() };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -272,11 +272,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "BusyHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>() };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 20, Capacity = 2, PricePerNight = 50.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel   };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -305,11 +305,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "EdgeHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel =  new Hotel { Name = "EdgeHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 30, Capacity = 2, PricePerNight = 60.0, RoomBookings = new List<RoomBooking>() };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 30, Capacity = 2, PricePerNight = 60.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -338,13 +338,13 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "SmallHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "SmallHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
             // Two rooms with capacity 1 each -> total 2
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 1, PricePerNight = 10.0, RoomBookings = new List<RoomBooking>() });
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 2, Capacity = 1, PricePerNight = 10.0, RoomBookings = new List<RoomBooking>() });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 1, PricePerNight = 10.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 2, Capacity = 1, PricePerNight = 10.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -364,12 +364,12 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "PartialHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere" };
+            var hotel = new Hotel { Name = "PartialHotel", Phone = "+44 1234", Address = "12, High Street, Somewhere", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var availableRoom = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 101, Capacity = 2, PricePerNight = 40.0, RoomBookings = new List<RoomBooking>() };
-            var bookedRoom = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 102, Capacity = 2, PricePerNight = 45.0, RoomBookings = new List<RoomBooking>() };
+            var availableRoom = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 101, Capacity = 2, PricePerNight = 40.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
+            var bookedRoom = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 102, Capacity = 2, PricePerNight = 45.0, RoomBookings = new List<RoomBooking>(), Hotel = hotel };
             context.Rooms.AddRange(availableRoom, bookedRoom);
             context.SaveChanges();
 
@@ -407,9 +407,9 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            context.Hotels.Add(new Hotel { Name = "Hotel A", Phone = "+44 111", Address = "Address A" });
-            context.Hotels.Add(new Hotel { Name = "Hotel B", Phone = "+44 222", Address = "Address B" });
-            context.Hotels.Add(new Hotel { Name = "Hotel C", Phone = "+44 333", Address = "Address C" });
+            context.Hotels.Add(new Hotel { Name = "Hotel A", Phone = "+44 111", Address = "Address A", Rooms = new List<Room>() });
+            context.Hotels.Add(new Hotel { Name = "Hotel B", Phone = "+44 222", Address = "Address B", Rooms = new List<Room>() });
+            context.Hotels.Add(new Hotel { Name = "Hotel C", Phone = "+44 333", Address = "Address C", Rooms = new List<Room>() });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -426,8 +426,8 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            context.Hotels.Add(new Hotel { Name = "Grand Hotel Downtown", Phone = "+44 111", Address = "Address" });
-            context.Hotels.Add(new Hotel { Name = "Grand Hotel Uptown", Phone = "+44 222", Address = "Address" });
+            context.Hotels.Add(new Hotel { Name = "Grand Hotel Downtown", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() });
+            context.Hotels.Add(new Hotel { Name = "Grand Hotel Uptown", Phone = "+44 222", Address = "Address", Rooms = new List<Room>() });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -444,8 +444,8 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            context.Hotels.Add(new Hotel { Name = "Grand Hotel Downtown", Phone = "+44 111", Address = "Address" });
-            context.Hotels.Add(new Hotel { Name = "Grand Hotel Uptown", Phone = "+44 222", Address = "Address" });
+            context.Hotels.Add(new Hotel { Name = "Grand Hotel Downtown", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() });
+            context.Hotels.Add(new Hotel { Name = "Grand Hotel Uptown", Phone = "+44 222", Address = "Address", Rooms = new List<Room>() });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -462,11 +462,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Test Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Test Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0, Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -484,15 +484,15 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel1 = new Hotel { Name = "Hotel 1", Phone = "+44 111", Address = "Address 1" };
-            var hotel2 = new Hotel { Name = "Hotel 2", Phone = "+44 222", Address = "Address 2" };
-            var hotel3 = new Hotel { Name = "Hotel 3", Phone = "+44 333", Address = "Address 3" };
+            var hotel1 = new Hotel { Name = "Hotel 1", Phone = "+44 111", Address = "Address 1", Rooms = new List<Room>() };
+            var hotel2 = new Hotel { Name = "Hotel 2", Phone = "+44 222", Address = "Address 2", Rooms = new List<Room>() };
+            var hotel3 = new Hotel { Name = "Hotel 3", Phone = "+44 333", Address = "Address 3", Rooms = new List<Room>() };
             context.Hotels.AddRange(hotel1, hotel2, hotel3);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel1.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0 });
-            context.Rooms.Add(new Room { Hotel_Id = hotel2.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 60.0 });
-            context.Rooms.Add(new Room { Hotel_Id = hotel3.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 70.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel1.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0, Hotel = hotel1 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel2.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 60.0, Hotel = hotel2 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel3.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 70.0, Hotel = hotel3 });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -508,14 +508,14 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Big Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Big Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
             // Add 20 rooms
             for (int i = 1; i <= 20; i++)
             {
-                context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = i, Capacity = 2, PricePerNight = 50.0 });
+                context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = i, Capacity = 2, PricePerNight = 50.0, Hotel = hotel });
             }
             context.SaveChanges();
 
@@ -533,11 +533,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Exact Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Exact Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 5, PricePerNight = 50.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 5, PricePerNight = 50.0, Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -554,11 +554,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Spacious Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Spacious Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 10, PricePerNight = 50.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 10, PricePerNight = 50.0, Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -575,13 +575,13 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Varied Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Varied Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 101, Capacity = 1, PricePerNight = 30.0 });
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 102, Capacity = 2, PricePerNight = 50.0 });
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 103, Capacity = 4, PricePerNight = 100.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 101, Capacity = 1, PricePerNight = 30.0, Hotel = hotel });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 102, Capacity = 2, PricePerNight = 50.0, Hotel = hotel });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 103, Capacity = 4, PricePerNight = 100.0, Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -598,11 +598,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Long Stay Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Long Stay Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0, Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -621,13 +621,13 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Partially Booked", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Partially Booked", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room1 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0 };
-            var room2 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 2, Capacity = 2, PricePerNight = 50.0 };
-            var room3 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 3, Capacity = 2, PricePerNight = 50.0 };
+            var room1 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0, Hotel = hotel };
+            var room2 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 2, Capacity = 2, PricePerNight = 50.0, Hotel = hotel };
+            var room3 = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 3, Capacity = 2, PricePerNight = 50.0, Hotel = hotel };
             context.Rooms.AddRange(room1, room2, room3);
             context.SaveChanges();
 
@@ -656,11 +656,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Busy Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Busy Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0 };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0, Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 
@@ -684,11 +684,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Group Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Group Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 20, PricePerNight = 200.0 });
+            context.Rooms.Add(new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 20, PricePerNight = 200.0, Hotel = hotel });
             context.SaveChanges();
 
             var service = CreateService(context);
@@ -704,11 +704,11 @@ namespace HotelsApiUnitTests
             var dbName = Guid.NewGuid().ToString();
             using var context = CreateInMemoryContext(dbName);
 
-            var hotel = new Hotel { Name = "Full Hotel", Phone = "+44 111", Address = "Address" };
+            var hotel = new Hotel { Name = "Full Hotel", Phone = "+44 111", Address = "Address", Rooms = new List<Room>() };
             context.Hotels.Add(hotel);
             context.SaveChanges();
 
-            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0 };
+            var room = new Room { Hotel_Id = hotel.HotelId, RoomNumber = 1, Capacity = 2, PricePerNight = 50.0, Hotel = hotel };
             context.Rooms.Add(room);
             context.SaveChanges();
 

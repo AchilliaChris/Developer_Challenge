@@ -79,7 +79,10 @@ namespace HotelsAPIs
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             { 
-                TestDataSeeding.RefreshData(builder.Configuration.GetConnectionString("DefaultConnection")).Wait();
+                if(builder.Configuration.GetConnectionString("DefaultConnection") is string connectionString)
+                {
+                    TestDataSeeding.RefreshData(connectionString).Wait();
+                }
                 app.MapOpenApi();
                 app.UseSwaggerUI(options =>
                 {

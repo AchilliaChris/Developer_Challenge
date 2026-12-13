@@ -22,7 +22,7 @@ namespace HotelsApiUnitTests
             return new HotelsApi(hotelService.Object, NullLoggerFactory.Instance);
         }
 
-        private static HttpRequestData CreateRequest(string? name = null)
+        private static TestHttpRequestData CreateRequest(string? name = null)
         {
             var context = new Mock<FunctionContext>();
             context.SetupGet(c => c.InstanceServices)
@@ -30,7 +30,7 @@ namespace HotelsApiUnitTests
             return new TestHttpRequestData(context.Object, name);
         }
 
-        private static IServiceProvider CreateServiceProvider()
+        private static Microsoft.Extensions.DependencyInjection.ServiceProvider CreateServiceProvider()
         {
             return new ServiceCollection()
                 .AddOptions<WorkerOptions>()

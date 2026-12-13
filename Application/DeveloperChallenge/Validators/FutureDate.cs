@@ -10,9 +10,10 @@ namespace DeveloperChallenge.Validators
         }
 
         // Validate the date comparison
-        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
         {
-            var currentValue = (DateTime)value;
+            if (value is not DateTime currentValue)
+                return new ValidationResult("The value must be a DateTime.");
 
             var comparisonValue = DateTime.Now;
 

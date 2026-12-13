@@ -73,7 +73,7 @@ namespace HotelsApiIntegrationTests
         public async Task BookRoom_ReturnsBadRequest_WhenInvalidBooking()
         {
             var client = _factory.CreateClient();
-            var bookingRequest = new BookingRequestViewModel(); // Invalid: missing required fields
+            var bookingRequest = new Dictionary<string, object>(); // Empty JSON object omits required fields
             var response = await client.PostAsJsonAsync("/booking/bookroom", bookingRequest);
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }

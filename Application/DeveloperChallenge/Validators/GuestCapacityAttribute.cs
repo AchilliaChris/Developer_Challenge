@@ -12,13 +12,17 @@ namespace DeveloperChallenge.Validators
             _comparisonProperty = comparisonProperty;
         }
 
-        protected override ValidationResult IsValid(object value, ValidationContext validationContext)
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
         {
             if (value is ICollection == false) { return new ValidationResult(ErrorMessage = "Guest required for a room"); }
             var currentValue = ((ICollection)value).Count;
 
-            var comparisonValue = (int)validationContext.ObjectType.GetProperty(_comparisonProperty)
-                                                                        .GetValue(validationContext.ObjectInstance);
+            var comparisonProperty = validationContext.ObjectType.GetProperty(_comparisonProperty);
+            if (comparisonProperty is null)
+                return new ValidationResult($"The comparison property '{_comparisonProperty}' does not exist.");
+
+            if (comparisonProperty.GetValue(validationContext.ObjectInstance) is not int comparisonValue)
+                return new ValidationResult($"The comparison property '{_comparisonProperty}' must be an integer.");
 
             if (currentValue > comparisonValue)
             {

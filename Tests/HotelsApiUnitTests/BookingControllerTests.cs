@@ -28,8 +28,8 @@ namespace HotelsApiUnitTests
             var end = DateTime.Today.AddDays(2);
             var hotelEntities = new List<Hotel>
             {
-                new Hotel { HotelId = 1, Name = "H1", Address = "A", Phone = "P" },
-                new Hotel { HotelId = 2, Name = "H2", Address = "B", Phone = "Q" }
+                new Hotel { HotelId = 1, Name = "H1", Address = "A", Phone = "P", Rooms = new List<Room>()  },
+                new Hotel { HotelId = 2, Name = "H2", Address = "B", Phone = "Q", Rooms = new List<Room>() }
             };
 
             var hotelViewModels = hotelEntities.Select(h => new HotelViewModel { Name = h.Name }).ToList();
@@ -59,7 +59,7 @@ namespace HotelsApiUnitTests
         public async Task BookRoom_ServiceReturnsNotFound_ReturnsNotFoundObjectResult()
         {
             // Arrange
-            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel(), Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(1) };
+            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" }, Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(1) };
             var bookingResponse = new BookingResponseViewModel(); // empty
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
@@ -80,7 +80,7 @@ namespace HotelsApiUnitTests
         public async Task BookRoom_ServiceReturnsEmptyRoomBookings_ReturnsNotFound()
         {
             // Arrange
-            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel(), Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(1) };
+            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" }, Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(1) };
             var bookingResponse = new BookingResponseViewModel
             {
                 BookingReference = "BR",
@@ -108,7 +108,7 @@ namespace HotelsApiUnitTests
             var bookingRequest = new BookingRequestViewModel
             {
                 Customer = new CustomerViewModel(),
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(1)
@@ -130,7 +130,7 @@ namespace HotelsApiUnitTests
         public async Task GetHotelByName_WhenNameIsNull_ForwardsNullToService()
         {
             // Arrange
-            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel(), Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(2) };
+            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" }, Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(2) };
             var bookingResponseModel = new BookingResponseViewModel
             {
                 BookingReference = "OKREF",
@@ -180,7 +180,7 @@ namespace HotelsApiUnitTests
         public async Task BookRoom_WhenServiceThrows_ExceptionPropagates()
         {
             // Arrange
-            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel(), Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(2) };
+            var bookingRequest = new BookingRequestViewModel { Customer = new CustomerViewModel(), Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" }, Rooms = new List<RoomBookingViewModel>(), StartDate = DateTime.Today.AddDays(1), EndDate = DateTime.Today.AddDays(2) };
             var bookingServiceMock = new Mock<IBookingService>();
             bookingServiceMock
                 .Setup(s => s.CreateBooking(It.IsAny<BookingRequestViewModel>()))
@@ -223,7 +223,7 @@ namespace HotelsApiUnitTests
                     Email = "invalid-email", // Invalid email format
                     Phone = "+12025551234"
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -254,7 +254,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "invalid-phone" // Invalid phone format
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -285,7 +285,7 @@ namespace HotelsApiUnitTests
                     Email = string.Empty, // Empty email
                     Phone = "+12025551234"
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -316,7 +316,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = string.Empty // Empty phone
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -347,7 +347,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "+12025551234"
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -389,7 +389,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = null! // Null phone
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -425,7 +425,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "   " // Whitespace only
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -456,7 +456,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "123456" // Only 6 characters
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -487,7 +487,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "1234567" // Exactly 7 characters
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -529,7 +529,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "+1-202-555-0147" // International format with hyphens
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -571,7 +571,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "(202) 555-0147" // Phone with parentheses
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -613,7 +613,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "202 555 0147" // Phone with spaces
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -655,7 +655,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "202#555@0147" // Invalid special characters
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -686,7 +686,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "2025ABC147" // Contains letters
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -717,7 +717,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "+1 (202) 555-0147 ext. 1234567890123456" // Extended phone number
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)
@@ -759,7 +759,7 @@ namespace HotelsApiUnitTests
                     Email = "john@example.com",
                     Phone = "--- --- ---" // Only hyphens and spaces
                 },
-                Hotel = new HotelBookingViewModel(),
+                Hotel = new HotelBookingViewModel() { Name = "Grand Hotel" },
                 Rooms = new List<RoomBookingViewModel>(),
                 StartDate = DateTime.Today.AddDays(1),
                 EndDate = DateTime.Today.AddDays(2)

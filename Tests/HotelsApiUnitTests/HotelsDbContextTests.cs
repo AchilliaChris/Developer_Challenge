@@ -18,7 +18,7 @@ public class HotelsDbContextTests
             .Options;
         await using var context = new HotelsDbContext(options);
 
-        var hotel = new Hotel { Name = "Harbor Hotel", Address = "1 Pier Road", Phone = "555-0101" };
+        var hotel = new Hotel { Name = "Harbor Hotel", Address = "1 Pier Road", Phone = "555-0101", Rooms = new List<Room>() };
         var customer = new Customer
         {
             FirstName = "Riley",
@@ -177,7 +177,7 @@ public class HotelsDbContextTests
         Assert.Equal(expectedTables.OrderBy(name => name), droppedTables);
         Assert.Equal(expectedTables.OrderBy(name => name), GetTableNames(migration.TargetModel));
 
-        var snapshot = Assert.IsAssignableFrom<ModelSnapshot>(migrationsAssembly.ModelSnapshot);
+        var snapshot = Assert.IsType<ModelSnapshot>(migrationsAssembly.ModelSnapshot, exactMatch: false);
         Assert.Equal(expectedTables.OrderBy(name => name), GetTableNames(snapshot.Model));
     }
 

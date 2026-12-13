@@ -62,6 +62,11 @@ namespace DeveloperChallenge
 
             foreach (var hotel in hotels)
             {
+                if(hotel == null)
+                {
+                    logger?.LogWarning("Encountered a null hotel in the database.");
+                    continue;
+                }
                 if (hotel.Rooms == null || hotel.Rooms.Count == 0)
                 {
                     hotel.Rooms = new List<Room>();
@@ -85,16 +90,16 @@ namespace DeveloperChallenge
                         booked = true;
                     }
 
-                    if (!booked)
+                    if (!booked && room != null)
                     {
                         availableRooms.Add(room);
                     }
                 }
 
-                hotel.Rooms = availableRooms;
+                hotel?.Rooms = availableRooms;
 
                 // Only include hotels that can accommodate the required number of guests
-                if (hotel.Rooms.Sum(r => r.Capacity) >= numberOfGuests)
+                if (hotel?.Rooms.Sum(r => r.Capacity) >= numberOfGuests)
                 {
                     result.Add(hotel);
                 }

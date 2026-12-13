@@ -1,5 +1,6 @@
 ﻿using DeveloperChallenge.Validators;
 using DeveloperChallenge.ViewModels;
+using Microsoft.AspNetCore.Http.HttpResults;
 using System.ComponentModel.DataAnnotations;
 
 namespace HotelsApiUnitTests
@@ -59,8 +60,11 @@ namespace HotelsApiUnitTests
                 StartDate = null
             };
 
-            // The attribute implementation casts (DateTime)value without null-check -> InvalidCastException expected
-            Assert.Throws<NullReferenceException>(() => TryValidate(model, out _));
+            var ok = TryValidate(model, out var results);
+
+            Assert.False(ok);
+            Assert.Single(results);
+            Assert.Equal("The value must be a DateTime.", results[0].ErrorMessage);     
         }
 
         [Fact]
@@ -72,7 +76,11 @@ namespace HotelsApiUnitTests
                 StartDateAsString = "not-a-date"
             };
 
-            Assert.Throws<InvalidCastException>(() => TryValidate(model, out _));
+            var ok = TryValidate(model, out var results);
+
+            Assert.False(ok);
+            Assert.Single(results);
+            Assert.Equal("The value must be a DateTime.", results[0].ErrorMessage);
         }
 
         private class WrongTypedFutureDateModel
@@ -149,9 +157,12 @@ namespace HotelsApiUnitTests
                 End = DateTime.Today.AddDays(1)
             };
 
-            // The attribute implementation looks up the property by name and calls GetValue on it without null-check,
-            // so if the property name is invalid a NullReferenceException is expected.
-            Assert.Throws<NullReferenceException>(() => TryValidate(model, out _));
+            var ok = TryValidate(model, out var results);
+
+            Assert.False(ok);
+            Assert.Single(results);
+            Assert.Equal("The comparison property 'NonExistentProperty' does not exist.", results[0].ErrorMessage);
+            
         }
 
         private class DateGreaterModelWithWrongComparison
@@ -172,8 +183,11 @@ namespace HotelsApiUnitTests
                 End = DateTime.Today.AddDays(1)
             };
 
-            // The attribute attempts to cast the comparison property's value to DateTime -> InvalidCastException expected
-            Assert.Throws<InvalidCastException>(() => TryValidate(model, out _));
+            var ok = TryValidate(model, out var results);
+
+            Assert.False(ok);
+            Assert.Single(results);
+            Assert.Equal("The comparison property 'StartAsString' must be a DateTime.", results[0].ErrorMessage);
         }
 
         private class DateGreaterModelWithWrongType

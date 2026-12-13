@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using DataAccess;
 
 namespace HotelsAPIs
 {
@@ -42,10 +43,10 @@ namespace HotelsAPIs
                 .Options))
             {
                 await context.Hotels.AddRangeAsync(
-                      new DataAccess.Hotel { Name = "Grand Plaza", Address = "123 Main St, Cityville", Phone = "+44 1234 56789123" },
-                      new DataAccess.Hotel { Name = "Mardon Villa", Address = "28 High St, Redtown", Phone = "+44 1417 9258465" },
-                      new DataAccess.Hotel { Name = "Hilton Heights", Address = "425 Main Rd, Bluefield", Phone = "+44 1187 62549785" },
-                      new DataAccess.Hotel { Name = "TestHotel", Address = "1 Test St, Testville", Phone = "+44 1000 000000" }
+                      new DataAccess.Hotel { Name = "Grand Plaza", Address = "123 Main St, Cityville", Phone = "+44 1234 56789123", Rooms = new List<Room>() },
+                      new DataAccess.Hotel { Name = "Mardon Villa", Address = "28 High St, Redtown", Phone = "+44 1417 9258465", Rooms = new List<Room>() },
+                      new DataAccess.Hotel { Name = "Hilton Heights", Address = "425 Main Rd, Bluefield", Phone = "+44 1187 62549785", Rooms = new List<Room>() },
+                      new DataAccess.Hotel { Name = "TestHotel", Address = "1 Test St, Testville", Phone = "+44 1000 000000", Rooms = new List<Room>() }
                       );
                 await context.SaveChangesAsync();
 
@@ -59,24 +60,24 @@ namespace HotelsAPIs
                 await context.SaveChangesAsync();
 
                 await context.Rooms.AddRangeAsync(
-                    new DataAccess.Room { Hotel_Id = 1, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1 },
-                    new DataAccess.Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 2, PricePerNight = 155.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 150.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 175.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 150.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 175.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1 },
-                    new DataAccess.Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 75.00, Capacity = 1 },
-                    new DataAccess.Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 250.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 4, PricePerNight = 75.00, Capacity = 1 },
-                    new DataAccess.Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 250.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 6, PricePerNight = 250.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 1, PricePerNight = 250.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 3, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 175.00, Capacity = 1 },
-                    new DataAccess.Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 3, PricePerNight = 275.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 275.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 5, PricePerNight = 275.00, Capacity = 2 },
-                    new DataAccess.Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 275.00, Capacity = 2 }
+                    new Room { Hotel_Id = 1, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 2, PricePerNight = 155.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 150.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 175.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 150.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 175.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 4, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 6, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 1, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 175.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 3, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 5, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) }
                     );
                 await context.SaveChangesAsync();
 

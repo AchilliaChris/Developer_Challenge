@@ -13,7 +13,8 @@ public class MapperTests
         {
             Name = "Grand Hotel",
             Address = "123 Main St",
-            Phone = "555-0100"
+            Phone = "555-0100",
+            Rooms = new List<Room>()
         };
         hotel.Rooms.Add(new Room
         {

@@ -40,7 +40,7 @@ public class ExistingBookingsFunction
                 return req.CreateResponse(HttpStatusCode.BadRequest);
             }
             HttpStatusCode httpStatusCode;
-            if (result.RoomBookings == null || !result.RoomBookings.Any())
+            if (result.RoomBookings == null || result.RoomBookings.Count == 0)
                 httpStatusCode = HttpStatusCode.NotFound;
             else
                 httpStatusCode = HttpStatusCode.OK;

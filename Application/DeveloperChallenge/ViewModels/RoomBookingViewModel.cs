@@ -10,6 +10,6 @@ namespace DeveloperChallenge.ViewModels
         public double PricePerNight { get; set; }
         public int Capacity { get; set; } = 0;
         [GuestCapacity("Capacity")]
-        public List<CustomerViewModel> Guests { get; set; }
+        public List<CustomerViewModel> Guests { get; set; } = new();
     }
 }

@@ -22,7 +22,7 @@ public class ExistingBookingFunctionsTests
         return new ExistingBookingsFunction(NullLogger<ExistingBookingsFunction>.Instance, bookingService.Object);
     }
 
-    private static HttpRequestData CreateRequest(string? bookingReference = null)
+    private static TestHttpRequestData CreateRequest(string? bookingReference = null)
     {
         var context = new Mock<FunctionContext>();
         context.SetupGet(c => c.InstanceServices)
@@ -37,7 +37,7 @@ public class ExistingBookingFunctionsTests
         return new TestHttpRequestData(context.Object, query: query);
     }
 
-    private static IServiceProvider CreateServiceProvider()
+    private static Microsoft.Extensions.DependencyInjection.ServiceProvider CreateServiceProvider()
     {
         return new ServiceCollection()
             .AddOptions<WorkerOptions>()

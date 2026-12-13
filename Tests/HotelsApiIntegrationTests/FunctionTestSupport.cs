@@ -33,7 +33,8 @@ internal static class FunctionTestSupport
         {
             Name = name,
             Address = "123 Main St",
-            Phone = "+1 555 111 2222"
+            Phone = "+1 555 111 2222",
+            Rooms = new List<Room>()
         };
         hotel.Rooms.Add(new Room
         {
@@ -41,7 +42,8 @@ internal static class FunctionTestSupport
             RoomTypeId = 1,
             PricePerNight = 150,
             Capacity = 2,
-            RoomBookings = new List<RoomBooking>()
+            RoomBookings = new List<RoomBooking>(),
+            Hotel = hotel
         });
         context.Hotels.Add(hotel);
         context.SaveChanges();
@@ -82,10 +84,12 @@ internal static class FunctionTestSupport
         return new TestHttpRequestData(context.Object, method, queryCollection, body);
     }
 
+    private static readonly JsonSerializerOptions s_writeOptions = new(JsonSerializerDefaults.Web);
+
     public static async Task<T?> ReadJsonAsync<T>(HttpResponseData response)
     {
         response.Body.Position = 0;
-        return await JsonSerializer.DeserializeAsync<T>(response.Body, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        return await JsonSerializer.DeserializeAsync<T>(response.Body, s_writeOptions);
     }
 
     public static async Task<string> ReadBodyAsync(HttpResponseData response)

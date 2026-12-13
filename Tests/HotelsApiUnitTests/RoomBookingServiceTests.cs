@@ -12,7 +12,8 @@ namespace HotelsApiUnitTests
             var room = new Room
             {
                 RoomId = 1,
-                RoomBookings = new List<RoomBooking>()
+                RoomBookings = new List<RoomBooking>(),
+                Hotel = new Hotel { HotelId = 1, Name = "Test Hotel", Address = "123 Test St", Phone = "555-1234", Rooms = new List<Room>() }
             };
 
             foreach (var (start, end) in bookings)
@@ -39,7 +40,7 @@ namespace HotelsApiUnitTests
         [Fact]
         public async Task RoomBooked_ReturnsFalse_WhenBookingsIsNull()
         {
-            var room = new Room { RoomId = 1, RoomBookings = null! }; // explicit null to exercise branch
+            var room = new Room { RoomId = 1, RoomBookings = null!, Hotel = new Hotel { HotelId = 1, Name = "Test Hotel", Address = "123 Test St", Phone = "555-1234", Rooms = new List<Room>() } }; // explicit null to exercise branch
             var result = await _service.RoomBooked(room, new DateTime(2025, 1, 1), new DateTime(2025, 1, 2));
             Assert.False(result);
         }
@@ -47,7 +48,7 @@ namespace HotelsApiUnitTests
         [Fact]
         public async Task RoomBooked_ReturnsFalse_WhenBookingsIsEmpty()
         {
-            var room = new Room { RoomId = 1, RoomBookings = new List<RoomBooking>() };
+            var room = new Room { RoomId = 1, RoomBookings = new List<RoomBooking>(), Hotel = new Hotel { HotelId = 1, Name = "Test Hotel", Address = "123 Test St", Phone = "555-1234", Rooms = new List<Room>() } };
             var result = await _service.RoomBooked(room, new DateTime(2025, 1, 1), new DateTime(2025, 1, 2));
             Assert.False(result);
         }
