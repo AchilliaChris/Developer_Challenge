@@ -67,13 +67,19 @@ jobs:
                    --collect:"XPlat Code Coverage" \
                         --results-directory TestResults \
                         -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+       
+    - name: Sonar end
+      run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+    - name: Install Report Generator for .NET
+      run: dotnet tool install -g dotnet-reportgenerator-globaltool reportgenerator -reports:"TestResults/**/coverage.opencover.xml" -targetdir:TestResults/merged -reporttypes:TextSummary
 
     - name: Upload The Coverage Report
       uses: actions/upload-artifact@v7
       with:
        name: coverage_report
        path: TestResults
-
+  
     - name: Enforce coverage threshold
       env:
         COVERAGE_THRESHOLD: "80"
@@ -83,7 +89,7 @@ jobs:
         import os
         import xml.etree.ElementTree as ET
 
-        reports = glob.glob("TestResults/**/coverage.opencover.xml", recursive=True)
+        reports = glob.glob("TestResults/merged/coverage.opencover.xml", recursive=True)
         if not reports:
             raise SystemExit("No Opencover coverage reports found")
 
@@ -107,5 +113,4 @@ jobs:
             raise SystemExit("Coverage is below the required threshold")
         PY
 
-    - name: Sonar end
-      run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
