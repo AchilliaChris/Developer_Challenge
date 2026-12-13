@@ -60,24 +60,24 @@ namespace HotelsAPIs
                 await context.SaveChangesAsync();
 
                 await context.Rooms.AddRangeAsync(
-                    new Room { Hotel_Id = 1, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 1) },
-                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 2, PricePerNight = 155.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
-                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 150.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
-                    new Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 175.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
-                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 150.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
-                    new Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 175.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 1) },
-                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 2) },
-                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 2) },
-                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 2) },
-                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 4, PricePerNight = 75.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 2) },
-                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 2) },
-                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 6, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 2) },
-                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 1, PricePerNight = 250.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
-                    new Room { Hotel_Id = 3, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 175.00, Capacity = 1, Hotel = context.Hotels.First(h => h.HotelId == 3) },
-                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 3, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
-                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
-                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 5, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) },
-                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 275.00, Capacity = 2, Hotel = context.Hotels.First(h => h.HotelId == 3) }
+                    new Room { Hotel_Id = 1, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 2, PricePerNight = 155.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 150.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 175.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 150.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 1, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 175.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 1) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 1, PricePerNight = 75.00, Capacity = 1, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 75.00, Capacity = 1, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 3, PricePerNight = 250.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 1, RoomNumber = 4, PricePerNight = 75.00, Capacity = 1, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 5, PricePerNight = 250.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 2, RoomTypeId = 2, RoomNumber = 6, PricePerNight = 250.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 2) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 1, PricePerNight = 250.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 1, RoomNumber = 2, PricePerNight = 175.00, Capacity = 1, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 3, PricePerNight = 275.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 4, PricePerNight = 275.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 5, PricePerNight = 275.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 3) },
+                    new Room { Hotel_Id = 3, RoomTypeId = 3, RoomNumber = 6, PricePerNight = 275.00, Capacity = 2, Hotel = await context.Hotels.FirstAsync(h => h.HotelId == 3) }
                     );
                 await context.SaveChangesAsync();
 
