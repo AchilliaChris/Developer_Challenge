@@ -108,11 +108,6 @@ jobs:
 
         percentage = float(line_match.group(1))
         counts_match = re.search(
-            r"\b(?:covered|coverable) lines:\s*(\d+)",
-            summary_text,
-            re.IGNORECASE,
-        )
-        counts_match = re.search(
             r"Line coverage:\s*[0-9]+(?:\.[0-9]+)?%\s*\((\d+)\s+of\s+(\d+)\)",
             summary_text,
             re.IGNORECASE,
