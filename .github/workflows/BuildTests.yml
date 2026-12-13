@@ -88,25 +88,46 @@ jobs:
         COVERAGE_THRESHOLD: "40"
       run: |
         python3 - <<'PY'
-        import glob
         import os
-        import xml.etree.ElementTree as ET
+        import re
 
-        reports = glob.glob("TestResults/**/coverage.opencover.xml", recursive=True)
-        if not reports:
-            raise SystemExit("No Opencover coverage reports found")
+        summary_path = "TestResults/merged/Summary.txt"
+        if not os.path.isfile(summary_path):
+            raise SystemExit(f"No ReportGenerator summary found at {summary_path}")
 
-        covered = valid = 0
-        for report in reports:
-            summary = ET.parse(report).getroot().find("Summary")
-            if summary is None:
-              raise SystemExit(f"No Summary element found in {report}")
-            covered += int(summary.attrib["visitedSequencePoints"])
-            valid = int(summary.attrib["numSequencePoints"]) # both test projects run against the same code so there is only the one count of lines.
+        with open(summary_path, encoding="utf-8") as summary_file:
+            summary_text = summary_file.read()
 
-        percentage = covered * 100 / valid if valid else 0
+        line_match = re.search(
+            r"^\s*Line coverage:\s*([0-9]+(?:\.[0-9]+)?)%",
+            summary_text,
+            re.IGNORECASE | re.MULTILINE,
+        )
+        if line_match is None:
+            raise SystemExit("No line coverage value found in ReportGenerator summary")
+
+        percentage = float(line_match.group(1))
+        counts_match = re.search(
+            r"Line coverage:\s*[0-9]+(?:\.[0-9]+)?%\s*\((\d+)\s+of\s+(\d+)\)",
+            summary_text,
+            re.IGNORECASE,
+        )
+        if counts_match:
+            covered, valid = map(int, counts_match.groups())
+        else:
+            covered_match = re.search(r"^\s*Covered lines:\s*(\d+)\s*$", summary_text, re.IGNORECASE | re.MULTILINE)
+            valid_match = re.search(r"^\s*(?:Coverable|Total) lines:\s*(\d+)\s*$", summary_text, re.IGNORECASE | re.MULTILINE)
+            if covered_match and valid_match:
+                covered = int(covered_match.group(1))
+                valid = int(valid_match.group(1))
+            else:
+                covered = valid = None
+
         threshold = float(os.environ["COVERAGE_THRESHOLD"])
-        result = f"Line coverage: {percentage:.2f}% ({covered}/{valid}); required: {threshold:.2f}%"
+        if covered is not None and valid:
+            result = f"Line coverage: {percentage:.2f}% ({covered}/{valid}); required: {threshold:.2f}%"
+        else:
+            result = f"Line coverage: {percentage:.2f}%; required: {threshold:.2f}%"
         print(result)
 
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
@@ -115,5 +136,4 @@ jobs:
         if percentage < threshold:
             raise SystemExit("Coverage is below the required threshold")
         PY
-
 
