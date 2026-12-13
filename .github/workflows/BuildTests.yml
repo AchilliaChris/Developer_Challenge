@@ -60,6 +60,7 @@ jobs:
 
     - name: Build
       run: dotnet build --no-restore
+      
     
     - name: Test
       run: |
