@@ -92,7 +92,7 @@ jobs:
         import os
         import xml.etree.ElementTree as ET
 
-        reports = glob.glob("TestResults/merged/coverage.opencover.xml", recursive=True)
+        reports = glob.glob("TestResults/**/coverage.opencover.xml", recursive=True)
         if not reports:
             raise SystemExit("No Opencover coverage reports found")
 
