@@ -34,7 +34,7 @@ namespace HotelsAPIs.Controllers
             //  booking retrieval logic here
             var bookingResponse = await bookingService.GetBookingByReference(BookingReference);
 
-            if (bookingResponse.RoomBookings == null || !bookingResponse.RoomBookings.Any())
+            if (bookingResponse.RoomBookings == null || bookingResponse.RoomBookings.Count == 0)
             { 
                 return NotFound($"Booking not found for reference: {BookingReference}");
             }
