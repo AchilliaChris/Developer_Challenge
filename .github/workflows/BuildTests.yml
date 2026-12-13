@@ -75,7 +75,8 @@ jobs:
       run: dotnet tool install -g dotnet-reportgenerator-globaltool
 
     - name: Report Generator Configuration
-      run: reportgenerator -reports:"TestResults/**/coverage.opencover.xml" -targetdir:TestResults/merged -reporttypes:TextSummary
+      run: reportgenerator -reports:"TestResults/**/coverage.opencover.xml" -targetdir:TestResults/merged -reporttypes:TextSummary \
+           -classfilters:"-Microsoft.AspNetCore.OpenApi.Generated*;-System.Runtime.CompilerServices*;-*AutoStartup;-*FunctionExecutor*;-*FunctionMetadataProvider*;-*HostBuilderExtensions*"
 
     - name: Upload The Coverage Report
       uses: actions/upload-artifact@v7
