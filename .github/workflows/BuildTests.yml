@@ -59,8 +59,7 @@ jobs:
         /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
 
     - name: Build
-      run: dotnet build --no-restore
-      
+      run: dotnet build --no-restore      
     
     - name: Test
       run: |
