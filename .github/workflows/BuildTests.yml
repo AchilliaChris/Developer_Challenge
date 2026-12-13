@@ -85,7 +85,7 @@ jobs:
   
     - name: Enforce coverage threshold
       env:
-        COVERAGE_THRESHOLD: "40"
+        COVERAGE_THRESHOLD: "65"
       run: |
         python3 - <<'PY'
         import os
